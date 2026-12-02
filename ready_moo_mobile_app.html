@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF6B00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Ready Moo (พร้อมมูทุกพิกัด) • ค้นหาพิกัดมูเฉพาะคุณ</title>
+
+  <!-- Google Fonts: Prompt (Headings) & Sarabun (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            matte: '#0D0D0F',
+            surface: '#17171A',
+            surfaceElevated: '#1F1F24',
+            marigold: {
+              DEFAULT: '#FF6B00',
+              light: '#FF8524',
+              soft: '#FED7AA'
+            },
+            limeAccent: '#EBFF38'
+          },
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050506;
+      color: #F4F4F5;
+      font-family: 'Sarabun', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Mobile App Frame Container */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #0D0D0F;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px 0;
+        background: radial-gradient(circle at top, #1b1410 0%, #050506 70%);
+      }
+      .app-shell {
+        min-height: calc(100dvh - 32px);
+        border-radius: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.85);
+        overflow: hidden;
+      }
+    }
+
+    /* Marigold Hero Header */
+    .marigold-hero {
+      background: linear-gradient(145deg, #FF6B00 0%, #FF8524 100%);
+      border-radius: 0 0 32px 32px;
+      padding-top: calc(18px + var(--safe-top));
+      box-shadow: 0 12px 32px -8px rgba(255, 107, 0, 0.35);
+    }
+
+    /* Bento Cards */
+    .bento-card {
+      border-radius: 26px;
+      color: #111113;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+    .bento-card:active {
+      transform: scale(0.985);
+    }
+
+    /* View Transitions */
+    .view-animate {
+      animation: viewFadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes viewFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hide Scrollbars on Horizontal Chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 40;
+      background: rgba(19, 19, 23, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: calc(10px + var(--safe-bottom));
+    }
+
+    @media (min-width: 520px) {
+      .bottom-nav {
+        bottom: 16px;
+        border-radius: 0 0 36px 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         PAGE 1: HOME PAGE (view-home)
+         ===================================================================== -->
+    <section id="view-home" class="view-animate flex-grow">
+      <!-- Marigold Hero Header -->
+      <header class="marigold-hero px-5 pb-6 text-[#111113]">
+        <!-- Top Brand Row & Real-Time Thai Date -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <!-- Custom 12-Petal Marigold SVG Logo -->
+            <div class="w-10 h-10 rounded-2xl bg-[#111113] flex items-center justify-center shadow-md shrink-0">
+              <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g fill="#FF7A1A">
+                  <ellipse cx="18" cy="5.5" rx="3" ry="5" />
+                  <ellipse cx="18" cy="30.5" rx="3" ry="5" />
+                  <ellipse cx="5.5" cy="18" rx="5" ry="3" />
+                  <ellipse cx="30.5" cy="18" rx="5" ry="3" />
+                  <ellipse cx="9.2" cy="9.2" rx="3" ry="5" transform="rotate(-45 9.2 9.2)" />
+                  <ellipse cx="26.8" cy="26.8" rx="3" ry="5" transform="rotate(-45 26.8 26.8)" />
+                  <ellipse cx="26.8" cy="9.2" rx="3" ry="5" transform="rotate(45 26.8 9.2)" />
+                  <ellipse cx="9.2" cy="26.8" rx="3" ry="5" transform="rotate(45 9.2 26.8)" />
+                </g>
+                <circle cx="18" cy="18" r="7.5" fill="#0D0D0F" />
+                <path d="M18 11.8L19.5 16.5L24.2 18L19.5 19.5L18 24.2L16.5 19.5L11.8 18L16.5 16.5L18 11.8Z" fill="#EBFF38" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-heading font-extrabold text-xl tracking-tight leading-none text-[#111113]">Ready Moo</h1>
+              <span class="text-[11px] font-heading font-semibold text-[#111113]/80">พร้อมมูทุกพิกัด</span>
+            </div>
+          </div>
+
+          <!-- Install / Quick Info Pill -->
+          <button onclick="showToast('กดปุ่มแชร์ > เพิ่มไปยังหน้าจอโฮม เพื่อใช้เหมือนแอปจริง')" class="px-3 py-1.5 rounded-full bg-[#111113]/12 hover:bg-[#111113]/20 text-[#111113] font-heading font-semibold text-[11px] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>ลงหน้าจอโฮม</span>
+          </button>
+        </div>
+
+        <!-- Real-time Current Thai Date & Today's Lucky Color Bar -->
+        <div class="bg-[#111113]/12 backdrop-blur-xs rounded-2xl px-3.5 py-2.5 mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-[#111113] shrink-0"></i>
+            <span id="hero-current-date" class="font-heading font-bold text-xs text-[#111113]">กำลังโหลดวันที่...</span>
+          </div>
+          <div id="hero-today-lucky-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#111113] text-[#EBFF38] font-heading font-semibold text-[11px]">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Primary Personalize CTA Card inside Hero -->
+        <div class="bg-[#111113] text-white rounded-3xl p-5 shadow-xl relative overflow-hidden">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FF6B00]/20 text-[#FF8524] font-heading font-semibold text-[11px] mb-2.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>AI วิเคราะห์พิกัดเจาะลึก 5 ขั้นตอน</span>
+            </div>
+            <h2 class="font-heading font-bold text-lg sm:text-xl leading-snug mb-1.5">
+              ไม่รู้จะไปมูที่ไหนดี?<br />ให้เราคัดพิกัดที่ตรงปัญหาคุณที่สุด
+            </h2>
+            <p class="text-xs text-zinc-400 mb-4 leading-relaxed">
+              วิเคราะห์จากปัญหาย่อยเฉพาะทาง งบประมาณ โซนเดินทาง และวันเกิดของคุณ
+            </p>
+            <button onclick="openPersonalizeQuiz()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#FF6B00] to-[#FF8524] hover:opacity-95 text-[#111113] font-heading font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.98]">
+              <span>เริ่มทำแบบทดสอบ Personalize</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Resume Banner if User Already Completed Personalize -->
+        <div id="home-latest-result-banner" class="hidden mt-3">
+          <button onclick="openSavedResultPage()" class="w-full py-2.5 px-4 rounded-2xl bg-[#EBFF38] text-[#111113] font-heading font-bold text-xs flex items-center justify-between shadow-md active:scale-[0.99] transition-transform">
+            <span class="flex items-center gap-2 truncate">
+              <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+              <span id="home-latest-result-label" class="truncate">ดูผลวิเคราะห์ Personalize ล่าสุดของคุณ</span>
+            </span>
+            <span class="shrink-0 underline ml-2">เปิดดูหน้าผลลัพธ์ →</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Explore Directory Section -->
+      <div class="px-5 pt-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-heading font-bold text-base text-white">สำรวจพิกัดศักดิ์สิทธิ์ทั่วไทย</h3>
+            <p class="text-xs text-zinc-400">14 สถานที่จริง พร้อมคู่มือของไหว้และบทสวด</p>
+          </div>
+          <span id="directory-count-badge" class="text-xs font-heading font-semibold px-2.5 py-1 rounded-full bg-surfaceElevated text-zinc-300 border border-white/10">
+            14 แห่ง
+          </span>
+        </div>
+
+        <!-- Horizontal Category Filter Chips -->
+        <div id="category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-3">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- 2-Column Bento Grid of 14 Sacred Places -->
+        <div id="home-shrines-grid" class="grid grid-cols-2 gap-3.5 pb-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGE 2: DEDICATED PERSONALIZE RESULTS PAGE (view-results)
+         ===================================================================== -->
+    <section id="view-results" class="hidden view-animate flex-grow">
+      <!-- Sticky Top Action Bar -->
+      <div class="sticky top-0 z-30 bg-[#0D0D0F]/92 backdrop-blur-md border-b border-white/10 px-4 py-3.5 flex items-center justify-between gap-2" style="padding-top: calc(14px + var(--safe-top));">
+        <button onclick="switchMainTab('home')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surfaceElevated hover:bg-zinc-800 text-white font-heading font-semibold text-xs border border-white/10 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4 text-[#FF8524]"></i>
+          <span>กลับหน้าหลัก</span>
+        </button>
+
+        <span class="font-heading font-bold text-xs text-zinc-300">ผลวิเคราะห์เฉพาะคุณ</span>
+
+        <button onclick="openPersonalizeQuiz()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FF6B00]/15 hover:bg-[#FF6B00]/25 text-[#FF8524] font-heading font-semibold text-xs border border-[#FF6B00]/30 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>ทำใหม่</span>
+        </button>
+      </div>
+
+      <!-- Results Page Body -->
+      <div id="results-page-content" class="px-5 pt-5 pb-6 space-y-5">
+        <!-- Populated dynamically by renderResultsPage() -->
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGE 3: HOROSCOPE & LUCKY COLORS PAGE (view-horoscope)
+         ===================================================================== -->
+    <section id="view-horoscope" class="hidden view-animate flex-grow px-5 pt-6 pb-6" style="padding-top: calc(20px + var(--safe-top));">
+      <!-- Header -->
+      <div class="mb-4">
+        <span class="text-xs font-heading font-semibold text-[#FF8524] uppercase tracking-wider">ดวงรายวัน & ยามมงคล</span>
+        <h2 class="font-heading font-bold text-2xl text-white mt-0.5">ดวง & สีมงคลประจำสัปดาห์</h2>
+      </div>
+
+      <!-- Today Real-Time Calendar Banner -->
+      <div id="horoscope-today-banner" class="bg-surfaceElevated border border-white/10 rounded-2xl p-3.5 mb-5 flex items-center justify-between gap-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Birth Day Selector (8 Days) -->
+      <div class="mb-5">
+        <label class="block font-heading font-semibold text-xs text-zinc-400 mb-2">เลือกวันเกิดของคุณ (รวมพุธกลางวัน / กลางคืน)</label>
+        <div id="horoscope-bday-selector" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Best Day of the Week Highlight Card -->
+      <div id="horoscope-best-day-card" class="bento-card bg-[#EBFF38] p-5 mb-5 shadow-lg">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Interactive 7-Day Power Chart + Mode Toggle -->
+      <div class="bg-surface border border-white/10 rounded-3xl p-5 mb-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-white">กราฟพลังดวง 7 วัน (จ. – อา.)</h3>
+            <p class="text-[11px] text-zinc-400">แตะแท่งกราฟเพื่อดูยามมงคลและสีประจำวัน</p>
+          </div>
+          <!-- Toggle Daily vs All 7 Days -->
+          <div class="inline-flex rounded-xl bg-[#0D0D0F] p-1 border border-white/10">
+            <button id="btn-mode-daily" onclick="setHoroscopeViewMode('daily')" class="px-2.5 py-1 rounded-lg font-heading font-semibold text-[11px] transition-colors bg-[#FF6B00] text-[#111113]">
+              รายวัน
+            </button>
+            <button id="btn-mode-all" onclick="setHoroscopeViewMode('all')" class="px-2.5 py-1 rounded-lg font-heading font-semibold text-[11px] transition-colors text-zinc-400">
+              ครบ 7 วัน
+            </button>
+          </div>
+        </div>
+
+        <!-- 7-Bar Chart -->
+        <div id="horoscope-7day-chart" class="grid grid-cols-7 gap-2 items-end h-36 pt-4 px-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Detailed Daily / 7-Day Schedule Cards -->
+      <div id="horoscope-day-details" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGE 4: MY LISTS PAGE (view-lists)
+         ===================================================================== -->
+    <section id="view-lists" class="hidden view-animate flex-grow px-5 pt-6 pb-6" style="padding-top: calc(20px + var(--safe-top));">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-xs font-heading font-semibold text-[#FF8524] uppercase tracking-wider">บันทึกส่วนตัว</span>
+          <h2 class="font-heading font-bold text-2xl text-white mt-0.5">ลิสต์ของฉัน</h2>
+        </div>
+        <button onclick="shareAllSavedPlaces()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FF6B00] text-[#111113] font-heading font-bold text-xs shadow-md active:scale-95 transition-transform">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>แชร์ทริปทั้งหมด</span>
+        </button>
+      </div>
+
+      <!-- Saved Personalize Result Sets -->
+      <div class="mb-6">
+        <h3 class="font-heading font-bold text-sm text-zinc-200 mb-3 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[#EBFF38]"></i>
+          <span>ชุดผลวิเคราะห์ Personalize ที่บันทึกไว้</span>
+        </h3>
+        <div id="saved-result-sets-container" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Individual Saved Sacred Places -->
+      <div>
+        <h3 class="font-heading font-bold text-sm text-zinc-200 mb-3 flex items-center gap-2">
+          <i data-lucide="bookmark-check" class="w-4 h-4 text-[#FF8524]"></i>
+          <span>พิกัดมูที่บันทึกไว้ (<span id="saved-places-count">0</span> แห่ง)</span>
+        </h3>
+        <div id="saved-places-container" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =====================================================================
+         FIXED BOTTOM NAVIGATION BAR
+         ===================================================================== -->
+    <nav class="bottom-nav px-4 pt-2.5">
+      <div class="grid grid-cols-3 gap-2">
+        <button id="nav-home" onclick="switchMainTab('home')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl font-heading font-semibold text-xs transition-colors text-[#FF8524]">
+          <i data-lucide="compass" class="w-5 h-5 mb-1"></i>
+          <span>หน้าหลัก</span>
+        </button>
+
+        <button id="nav-horoscope" onclick="switchMainTab('horoscope')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl font-heading font-semibold text-xs transition-colors text-zinc-400 hover:text-white">
+          <i data-lucide="sun-moon" class="w-5 h-5 mb-1"></i>
+          <span>ดวง & สีมงคล</span>
+        </button>
+
+        <button id="nav-lists" onclick="switchMainTab('lists')" class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl font-heading font-semibold text-xs transition-colors text-zinc-400 hover:text-white">
+          <div class="relative">
+            <i data-lucide="bookmark" class="w-5 h-5 mb-1"></i>
+            <span id="nav-list-badge" class="hidden absolute -top-1 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FF6B00] text-[#111113] font-heading font-extrabold text-[10px] flex items-center justify-center">0</span>
+          </div>
+          <span>ลิสต์ของฉัน</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 1: 5-STEP DEEP PERSONALIZATION QUIZ MODAL
+       ===================================================================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs">
+    <div class="w-full max-w-[480px] bg-[#141417] border-t sm:border border-white/15 rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl view-animate">
+      <!-- Quiz Header -->
+      <div class="px-5 pt-5 pb-3 border-b border-white/10">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="prevQuizStep()" class="inline-flex items-center gap-1 text-xs font-heading font-semibold text-zinc-400 hover:text-white py-1">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span id="quiz-back-text">ปิด</span>
+          </button>
+          <span id="quiz-step-pill" class="px-3 py-1 rounded-full bg-[#FF6B00]/15 text-[#FF8524] font-heading font-bold text-xs">
+            ขั้นตอน 1 / 5
+          </span>
+          <button onclick="closePersonalizeQuiz()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <!-- Progress Track -->
+        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="quiz-progress-fill" class="h-full bg-gradient-to-r from-[#FF6B00] to-[#EBFF38] rounded-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Dynamic Step Body -->
+      <div id="quiz-body" class="p-5 overflow-y-auto flex-grow">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL 2: SACRED PLACE DETAIL BOTTOM SHEET (Checklist + Outdoor Mantra)
+       ===================================================================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs">
+    <div class="w-full max-w-[480px] bg-[#141417] border-t sm:border border-white/15 rounded-t-[32px] sm:rounded-[32px] max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl view-animate">
+      <!-- Top Drag Handle & Close -->
+      <div class="px-5 pt-3 pb-3 border-b border-white/10 flex items-center justify-between bg-[#18181C]">
+        <div class="flex items-center gap-2">
+          <span id="detail-region-tag" class="px-2.5 py-0.5 rounded-full bg-[#FF6B00]/20 text-[#FF8524] font-heading font-bold text-[11px]">
+            กรุงเทพฯ
+          </span>
+          <span id="detail-besttime-tag" class="text-[11px] text-zinc-400 font-medium truncate max-w-[200px]">
+            07:00 - 09:00 น.
+          </span>
+        </div>
+        <button onclick="closePlaceDetail()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Detail Content -->
+      <div id="detail-body" class="overflow-y-auto flex-grow p-5 space-y-5">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Bottom Sticky Action Bar -->
+      <div id="detail-footer" class="p-4 border-t border-white/10 bg-[#18181C] grid grid-cols-2 gap-2.5" style="padding-bottom: calc(14px + var(--safe-bottom));">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== -->
+  <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2 w-full max-w-[440px] px-4"></div>
+
+
+  <!-- =====================================================================
+       JAVASCRIPT DATA & APPLICATION ENGINE
+       ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. 14 AUTHENTIC SACRED PLACES DATABASE (Real Landmark Photos + SVG Fallback)
+    // -----------------------------------------------------------------------
+    const PLACES_DB = [
+      {
+        id: 'lakshmi-gaysorn',
+        name: 'พระแม่ลักษมี เกษรวิลเลจ',
+        deity: 'พระแม่ลักษมี (เทวีแห่งความมั่งคั่งและรักแท้)',
+        district: 'ราชประสงค์, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['love', 'wealth', 'career'],
+        subProblems: ['love-single', 'love-unclear', 'wealth-windfall', 'career-promote'],
+        urgency: ['fast', 'long'],
+        budgetLevel: 'medium',
+        budgetText: '120 – 250 บาท',
+        cardColor: '#DDD6FE',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Lakshmi_statue_at_Gaysorn_Village.jpg/800px-Lakshmi_statue_at_Gaysorn_Village.jpg',
+        bestTime: '10:00 – 11:30 น. หรือวันศุกร์เย็น',
+        offerings: [
+          'ดอกบัวสีชมพู 8 ดอก (เน้นดอกตูมสวย)',
+          'น้ำอ้อยสด หรือนมจืด 1 กล่อง',
+          'แอปเปิ้ลแดง 5 ลูก',
+          'กำยานหอม หรือธูป 9 ดอก'
+        ],
+        steps: [
+          'แต่งกายด้วยเสื้อผ้าสีชมพู สีส้ม หรือสีขาวสะอาดตา',
+          'จุดธูป 9 ดอก (หรือตั้งจิตอธิษฐาน) ถวายดอกบัวและเครื่องดื่มหน้าแท่นบูชา',
+          'สบพระเนตรพระแม่ลักษมี บอกชื่อ-นามสกุล และขอพรเรื่องความรักหรือการเงินแบบเจาะจงเพียง 1 ข้อ',
+          'เดินวนออกทางด้านหลังองค์พระแม่เพื่อรับพลังสิริมงคล'
+        ],
+        mantraTitle: 'บทสวดบูชาพระแม่ลักษมี',
+        mantra: 'โอม ศรี มหาลักษมี เจ นะมะฮา (3 หรือ 9 จบ)\nขอพระแม่ลักษมีประทานความมั่งคั่ง โชคลาภ และความรักที่ซื่อสัตย์มั่นคงแก่ข้าพเจ้า',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=พระแม่ลักษมี+เกษรวิลเลจ+ราชประสงค์'
+      },
+      {
+        id: 'erawan-brahma',
+        name: 'ท้าวมหาพรหม เอราวัณ',
+        deity: 'พระพรหมเอราวัณ (4 พักตร์ สมหวังรอบด้าน)',
+        district: 'ราชประสงค์, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['career', 'wealth', 'love', 'business'],
+        subProblems: ['career-promote', 'career-newjob', 'business-deal', 'wealth-debt'],
+        urgency: ['fast', 'long'],
+        budgetLevel: 'medium',
+        budgetText: '100 – 300 บาท',
+        cardColor: '#FF7A2F',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Erawan_Shrine_Bangkok_2017.jpg/800px-Erawan_Shrine_Bangkok_2017.jpg',
+        bestTime: '06:30 – 08:30 น. หรือหลัง 20:00 น.',
+        offerings: [
+          'พวงมาลัยดอกดาวเรือง 4 พวง (ครบทั้ง 4 พักตร์)',
+          'ธูป 12 ดอก และเทียน 1 เล่ม',
+          'น้ำดื่มสะอาด 1 ขวด'
+        ],
+        steps: [
+          'เริ่มไหว้พักตร์ที่ 1 (หันหน้าเข้าประตูทางเข้า) ขอพรเรื่องการงานและการเรียน',
+          'เดินเวียนขวาตามเข็มนาฬิกาจนครบ 4 พักตร์ (พักตร์ 2 ความรัก, พักตร์ 3 การเงิน, พักตร์ 4 สุขภาพ)',
+          'เน้นย้ำคำอธิษฐานในพักตร์ที่ตรงกับปัญหาที่สุด พร้อมระบุระยะเวลาที่ตั้งใจ'
+        ],
+        mantraTitle: 'คาถาบูชาท้าวมหาพรหม',
+        mantra: 'โอม พรหมมา จะ มหาเทวา สัพเพยักขา ปะรายันติ (3 จบ)\nขออานุภาพท้าวมหาพรหมเปิดทางสำเร็จให้ข้าพเจ้าในทุกทิศทาง',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=ศาลท้าวมหาพรหม+เอราวัณ+ราชประสงค์'
+      },
+      {
+        id: 'wat-khaek-silom',
+        name: 'วัดพระศรีมหาอุมาเทวี (วัดแขก)',
+        deity: 'พระแม่อุมาเทวี พระพิฆเนศ และพระขันทกุมาร',
+        district: 'สีลม, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['career', 'love', 'health'],
+        subProblems: ['career-toxic', 'career-promote', 'love-harmony', 'health-energy'],
+        urgency: ['long', 'fast'],
+        budgetLevel: 'low',
+        budgetText: '60 – 100 บาท',
+        cardColor: '#FED7AA',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Sri_Maha_Mariamman_Temple%2C_Bangkok_01.jpg/800px-Sri_Maha_Mariamman_Temple%2C_Bangkok_01.jpg',
+        bestTime: '07:00 – 09:00 น. หรือ 14:00 – 16:00 น.',
+        offerings: [
+          'ชุดถาดบูชาหน้าวัด (พวงมาลัย, มะพร้าว, กล้วย, นมจืด)',
+          'งดนำเนื้อสัตว์เข้าบริเวณวัดโดยเด็ดขาด'
+        ],
+        steps: [
+          'เลือกซื้อชุดถาดบูชาบริเวณหน้าวัด (ราคา 60–100 บาท)',
+          'จุดธูปเทียนด้านนอก จากนั้นถือถาดเข้าไปถวายพราหมณ์ภายในโบสถ์',
+          'รับการเจิมหน้าผาก (ติลก) จากพราหมณ์ และรับของไหว้มงคลกลับมารับประทาน'
+        ],
+        mantraTitle: 'บทสวดบูชาพระแม่อุมาเทวี',
+        mantra: 'โอม ศรี มหาอุมาเทวี นะมะฮา (3 จบ)\nขอพระแม่ประทานพลังอำนาจ ความเข้มแข็ง และชัยชนะเหนืออุปสรรคทั้งปวง',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดพระศรีมหาอุมาเทวี+วัดแขก+สีลม'
+      },
+      {
+        id: 'chao-pho-suea',
+        name: 'ศาลเจ้าพ่อเสือ เสาชิงช้า',
+        deity: 'เจ้าพ่อเสือ (ตั่วเหล่าเอี๊ย)',
+        district: 'เสาชิงช้า, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['career', 'health', 'business'],
+        subProblems: ['career-toxic', 'health-chong', 'business-deal', 'career-promote'],
+        urgency: ['fast', 'long'],
+        budgetLevel: 'medium',
+        budgetText: '100 – 200 บาท',
+        cardColor: '#FEF08A',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Chao_Pho_Suea_Shrine_Bangkok.jpg/800px-Chao_Pho_Suea_Shrine_Bangkok.jpg',
+        bestTime: '07:30 – 09:30 น. (วันธรรมดาคนไม่แน่น)',
+        offerings: [
+          'ชุดหมูสามชั้น ไข่ไก่ดิบ และข้าวเหนียวหวาน (สำหรับไหว้เจ้าพ่อเสือ)',
+          'ธูป 18 ดอก เทียนแดง 1 คู่ และพวงมาลัย'
+        ],
+        steps: [
+          'จุดธูป 18 ดอก เทียนแดง 1 คู่ ไหว้ฟ้าดินบริเวณกระถางธูปใหญ่หน้าศาล',
+          'นำชุดหมูสามชั้นและไข่ดิบเข้าไปถวายองค์เจ้าพ่อเสือด้านใน',
+          'ขอพรเรื่องอำนาจบารมี ปัดเป่าศัตรูคู่แข่ง และแก้ปีชงเสริมดวงชะตา'
+        ],
+        mantraTitle: 'คำอธิษฐานบูชาเจ้าพ่อเสือ',
+        mantra: 'ปักเก็ก จินบู้ ตั่วเหล่าเอี๊ย (3 จบ)\nขอองค์เจ้าพ่อเสือคุ้มครองดวงชะตา ขจัดคนพาลและอุปสรรคทางการงานให้พ้นทาง',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=ศาลเจ้าพ่อเสือ+เสาชิงช้า+กรุงเทพ'
+      },
+      {
+        id: 'wat-mangkon',
+        name: 'วัดมังกรกมลาวาส (เล่งเน่ยยี่)',
+        deity: 'พระพุทธเจ้า 3 พระองค์ และเทพเจ้าไท้ส่วยเอี๊ย',
+        district: 'เยาวราช, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['health', 'wealth', 'business'],
+        subProblems: ['health-chong', 'health-illness', 'wealth-debt', 'business-sales'],
+        urgency: ['long', 'fast'],
+        budgetLevel: 'medium',
+        budgetText: '100 – 200 บาท',
+        cardColor: '#BBF7D0',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Wat_Mangkon_Kamalawat_Bangkok_2018.jpg/800px-Wat_Mangkon_Kamalawat_Bangkok_2018.jpg',
+        bestTime: '08:00 – 10:00 น. (MRT วัดมังกร ทางออก 3)',
+        offerings: [
+          'ชุดไหว้เจ้าและชุดกระดาษฝากดวงชะตา (มีจำหน่ายภายในวัด)',
+          'ส้มมงคล 4 ลูก หรือน้ำมันเติมตะเกียง'
+        ],
+        steps: [
+          'ไหว้ท้าวจตุโลกบาลทั้ง 4 บริเวณวิหารด้านหน้า',
+          'สักการะพระประธาน 3 พระองค์ในอุโบสถหลัก ขอพรสุขภาพและความสงบสุข',
+          'เขียนชื่อ-วันเดือนปีเกิดลงในใบฝากดวง ไหว้องค์ไท้ส่วยเอี๊ยและปัดตัว 12 ครั้ง'
+        ],
+        mantraTitle: 'คำอธิษฐานฝากดวงชะตา',
+        mantra: 'นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (3 จบ)\nข้าพเจ้าขอฝากดวงชะตาต่อองค์ไท้ส่วยเอี๊ย ขอให้แคล้วคลาดจากเคราะห์ภัย ร้ายกลายเป็นดี',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดมังกรกมลาวาส+วัดเล่งเน่ยยี่'
+      },
+      {
+        id: 'ganesha-huaikhwang',
+        name: 'เทวาลัยพระพิฆเนศ ห้วยขวาง',
+        deity: 'พระพิฆเนศ ปางประทานพร (ยืน)',
+        district: 'สี่แยกห้วยขวาง, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['career', 'study', 'wealth', 'business'],
+        subProblems: ['career-newjob', 'study-exam', 'study-focus', 'business-sales'],
+        urgency: ['fast'],
+        budgetLevel: 'low',
+        budgetText: '80 – 150 บาท',
+        cardColor: '#BAE6FD',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Ganesha_Shrine_Huai_Khwang_Bangkok.jpg/800px-Ganesha_Shrine_Huai_Khwang_Bangkok.jpg',
+        bestTime: '09:00 – 11:00 น. หรือหลัง 21:30 น. (เปิด 24 ชม.)',
+        offerings: [
+          'พวงมาลัยดอกดาวเรือง 1 พวง',
+          'นมจืด หรือน้ำแดง 1 ขวด',
+          'ขนมโมทกะ หรือขนมลาดู'
+        ],
+        steps: [
+          'ถวายพวงมาลัยและเครื่องดื่มที่แท่นบูชาหน้าองค์พระพิฆเนศ',
+          'สวดบทบูชาพระพิฆเนศ ขอพรเรื่องงานครีเอทีฟ การสอบ หรือโปรเจกต์เร่งด่วน',
+          'กระซิบฝากคำขอพรที่ข้างหูพี่หนูมุสิกะ โดยใช้มืออีกข้างปิดหูอีกฝั่งของหนูไว้'
+        ],
+        mantraTitle: 'บทสวดบูชาพระพิฆเนศ',
+        mantra: 'โอม ศรี คเณศายะ นะมะฮา (3 หรือ 9 จบ)\nขอองค์พ่อขจัดอุปสรรคทั้งปวงและประทานปัญญาความสำเร็จแก่ข้าพเจ้า',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=เทวาลัยพระพิฆเนศ+สี่แยกห้วยขวาง'
+      },
+      {
+        id: 'bkk-city-pillar',
+        name: 'ศาลหลักเมืองกรุงเทพมหานคร',
+        deity: 'องค์พระหลักเมือง และเทพารักษ์ทั้ง 5',
+        district: 'พระนคร, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['career', 'health', 'business'],
+        subProblems: ['career-newjob', 'career-toxic', 'health-energy', 'business-realestate'],
+        urgency: ['long'],
+        budgetLevel: 'low',
+        budgetText: '60 บาท (ชุดบูชาของทางศาล)',
+        cardColor: '#FEF08A',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Bangkok_City_Pillar_Shrine_01.jpg/800px-Bangkok_City_Pillar_Shrine_01.jpg',
+        bestTime: '07:30 – 09:30 น. (MRT สนามไชย ทางออก 1)',
+        offerings: [
+          'ชุดบูชาของทางศาล (ธูป, เทียน, ผ้าแพร 3 สี, ดอกบัว, ทองคำเปลว)',
+          'น้ำมันตะเกียงสำหรับเติมพระประจำวันเกิด'
+        ],
+        steps: [
+          'จุดที่ 1: สักการะหอพระพุทธรูปเพื่อความเป็นสิริมงคล',
+          'จุดที่ 2: ถวายดอกบัวและปิดทองที่องค์พระหลักเมืองจำลอง',
+          'จุดที่ 3: เข้าไปสักการะองค์พระหลักเมืององค์จริงด้านใน',
+          'จุดที่ 4: ผูกผ้าแพร 3 สีที่ศาลเทพารักษ์ทั้ง 5 และเติมน้ำมันตะเกียง'
+        ],
+        mantraTitle: 'คาถาบูชาองค์พระหลักเมือง',
+        mantra: 'ศรีโรเม เทพเทวานัง พระหลักเมืองเทวานัง พระภูมิเทวานัง\nขอให้ชีวิตและการงานของข้าพเจ้าตั้งมั่น มั่นคง ปลอดภัยจากอุปสรรคทั้งปวง',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=ศาลหลักเมืองกรุงเทพมหานคร'
+      },
+      {
+        id: 'wat-suthat',
+        name: 'วัดสุทัศนเทพวรารามฯ',
+        deity: 'พระศรีศากยมุนี และพระสุนทรีวาณี (ขอขมากรรม)',
+        district: 'เสาชิงช้า, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['health', 'love', 'career'],
+        subProblems: ['health-energy', 'love-harmony', 'wealth-debt', 'career-toxic'],
+        urgency: ['long'],
+        budgetLevel: 'low',
+        budgetText: '50 – 100 บาท',
+        cardColor: '#DDD6FE',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Wat_Suthat_Bangkok_Thailand.jpg/800px-Wat_Suthat_Bangkok_Thailand.jpg',
+        bestTime: '08:30 – 10:30 น. บรรยากาศเงียบสงบ',
+        offerings: [
+          'ดอกบัวขาว 3 ดอก และธูปเทียนชุดขอขมากรรม (50 บาท)',
+          'น้ำดื่มสะอาด 1 ขวด'
+        ],
+        steps: [
+          'เข้ากราบพระศรีศากยมุนีในพระวิหารหลวง ตั้งจิตให้สงบนิ่ง',
+          'ไปที่จุดสวดขอขมากรรมหน้าองค์หลวงพ่อกลักฝิ่น กล่าวบทขอขมากรรมเพื่อปลดล็อกเรื่องติดขัดในชีวิต',
+          'แวะสักการะพระสุนทรีวาณี เทพนารีแห่งปัญญาและเมตตามหานิยม'
+        ],
+        mantraTitle: 'บทขอขมากรรม (ย่อ)',
+        mantra: 'นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (3 จบ)\nกรรมใดที่ข้าพเจ้าได้เคยล่วงเกินต่อเจ้ากรรมนายเวร ขอโปรดอโหสิกรรมให้ชีวิตข้าพเจ้าเปิดทางสว่างนับแต่นี้เทอญ',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดสุทัศนเทพวรารามราชวรมหาวิหาร'
+      },
+      {
+        id: 'wat-arun',
+        name: 'วัดอรุณราชวรารามฯ',
+        deity: 'พระปรางค์วัดอรุณ และสมเด็จพระเจ้าตากสินมหาราช',
+        district: 'บางกอกใหญ่, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['career', 'wealth', 'business'],
+        subProblems: ['career-promote', 'wealth-debt', 'business-deal', 'career-newjob'],
+        urgency: ['fast', 'long'],
+        budgetLevel: 'low',
+        budgetText: '50 – 120 บาท',
+        cardColor: '#FF7A2F',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Wat_Arun_Bangkok_Thailand_2019.jpg/800px-Wat_Arun_Bangkok_Thailand_2019.jpg',
+        bestTime: '07:30 – 09:30 น. หรือ 16:30 – 18:00 น.',
+        offerings: [
+          'พวงมาลัยดอกดาวเรือง หรือดอกบัว',
+          'ธูป 3 ดอก และเทียน 1 เล่ม'
+        ],
+        steps: [
+          'กราบพระประธานในพระอุโบสถเพื่อความเป็นสิริมงคล',
+          'เดินเวียนประทักษิณรอบพระปรางค์วัดอรุณ 3 รอบ อธิษฐานให้ชีวิต "รุ่งอรุณ" เริ่มต้นสิ่งใหม่ที่สดใส',
+          'แวะสักการะพระบรมรูปสมเด็จพระเจ้าตากสินมหาราช ขอพรเรื่องปลดหนี้และงานใหญ่'
+        ],
+        mantraTitle: 'คำอธิษฐานเสริมดวงรุ่งโรจน์',
+        mantra: 'นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (3 จบ)\nขออานุภาพแห่งพระปรางค์วัดอรุณ ดลบันดาลให้ชีวิตและการงานของข้าพเจ้ารุ่งเรืองดุจแสงอรุณรุ่ง',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดอรุณราชวรารามราชวรมหาวิหาร'
+      },
+      {
+        id: 'wat-chana-songkhram',
+        name: 'วัดชนะสงครามราชวรมหาวิหาร',
+        deity: 'พระพุทธนรสีห์ตรีโลกเชฏฐ์ และกรมพระราชวังบวรฯ',
+        district: 'บางลำพู, กรุงเทพฯ',
+        zone: 'bkk',
+        categories: ['study', 'career', 'health'],
+        subProblems: ['study-exam', 'study-overseas', 'career-toxic', 'career-promote'],
+        urgency: ['fast', 'long'],
+        budgetLevel: 'low',
+        budgetText: '40 – 80 บาท',
+        cardColor: '#BBF7D0',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Wat_Chana_Songkhram_Bangkok.jpg/800px-Wat_Chana_Songkhram_Bangkok.jpg',
+        bestTime: '08:00 – 10:30 น.',
+        offerings: [
+          'ดอกบัว 3 ดอก ธูป 3 ดอก เทียน 1 เล่ม',
+          'พวงมาลัยดอกดาวเรืองสำหรับสักการะหน้าพระบรมรูป'
+        ],
+        steps: [
+          'เข้ากราบพระประธานในพระอุโบสถ ตั้งจิตให้มั่นคงและสงบ',
+          'อธิษฐานขอให้มีสติปัญญาเฉียบแหลม สอบแข่งขันผ่านฉลุย และชนะอุปสรรคทั้งปวง',
+          'ออกมาสักการะพระบรมรูปสมเด็จกรมพระราชวังบวรมหาสุรสิงหนาทด้านหน้าวัด'
+        ],
+        mantraTitle: 'คาถาบูชาขอชัยชนะและความสำเร็จ',
+        mantra: 'นะโม ตัสสะ ภะคะวะโต อะระหะโต สัมมาสัมพุทธัสสะ (3 จบ)\nอิติสุคะโต อะระหังพุทโธ นะโมพุทธายะ ปะฐะวีคงคา พระภุมมะเทวา ขะมามิหัง',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดชนะสงครามราชวรมหาวิหาร'
+      },
+      {
+        id: 'wat-sothon',
+        name: 'วัดโสธรวรารามวรวิหาร',
+        deity: 'หลวงพ่อพุทธโสธร',
+        district: 'เมืองฉะเชิงเทรา, ฉะเชิงเทรา',
+        zone: 'vicinity',
+        categories: ['wealth', 'business', 'career', 'study'],
+        subProblems: ['business-sales', 'business-realestate', 'wealth-saving', 'study-exam'],
+        urgency: ['long', 'fast'],
+        budgetLevel: 'medium',
+        budgetText: '60 – 200 บาท',
+        cardColor: '#BAE6FD',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Wat_Sothonwararam_Worawihan_02.jpg/800px-Wat_Sothonwararam_Worawihan_02.jpg',
+        bestTime: '07:00 – 09:30 น. (ขับรถจาก กทม. 1 ชม.)',
+        offerings: [
+          'พวงมาลัยดอกมะลิสด (งดจุดธูปเทียนในพระอุโบสถหินอ่อน)',
+          'ไข่ต้ม (นิยมนำมาถวายแก้บนเมื่อสมหวัง)'
+        ],
+        steps: [
+          'เข้ากราบหลวงพ่อพุทธโสธรองค์จริงภายในพระอุโบสถหินอ่อน',
+          'ถวายพวงมาลัยดอกมะลิ ตั้งจิตอธิษฐานขอพรเรื่องการค้าขาย ที่ดิน หรือการสอบ',
+          'เดินชมความสงบริมแม่น้ำบางปะกงก่อนเดินทางกลับ'
+        ],
+        mantraTitle: 'คาถาบูชาหลวงพ่อโสธร',
+        mantra: 'นะ ทรงฟ้า โม ทรงดิน พุทธ ทรงสินธุ์ ธา ทรงสมุทร ยะ ทรงอากาศ\nพุทธังแคล้วคลาด ธัมมังแคล้วคลาด สังฆังแคล้วคลาด ศัตรูพาลวินาศสันติ (3 จบ)',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดโสธรวรารามวรวิหาร+ฉะเชิงเทรา'
+      },
+      {
+        id: 'wat-chulamani',
+        name: 'วัดจุฬามณี (ท้าวเวสสุวรรณ)',
+        deity: 'องค์ท้าวเวสสุวรรณโณ จตุมหาราชิกา',
+        district: 'อัมพวา, สมุทรสงคราม',
+        zone: 'vicinity',
+        categories: ['wealth', 'health', 'business'],
+        subProblems: ['wealth-windfall', 'wealth-debt', 'health-chong', 'business-sales'],
+        urgency: ['fast', 'long'],
+        budgetLevel: 'medium',
+        budgetText: '100 – 250 บาท',
+        cardColor: '#FED7AA',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Wat_Chulamani_Samut_Songkhram.jpg/800px-Wat_Chulamani_Samut_Songkhram.jpg',
+        bestTime: '08:00 – 10:30 น. หรือช่วงค่ำบรรยากาศขลังมาก',
+        offerings: [
+          'ดอกกุหลาบแดง 9 ดอก',
+          'ธูป 9 ดอก และเทียนแดง 1 คู่',
+          'น้ำแดง หรือผลไม้มงคล'
+        ],
+        steps: [
+          'จุดธูป 9 ดอก สักการะองค์ท้าวเวสสุวรรณด้านหน้าวิหาร',
+          'สวดคาถาบูชาท้าวเวสสุวรรณ 9 จบ บอกชื่อ-นามสกุล และขอพรเรื่องโชคลาภ การเงิน และการปกป้องคุ้มครอง',
+          'แวะกราบสรีระสังขารหลวงพ่อเนื่อง โกวิโท ภายในมณฑปเพื่อความเป็นสิริมงคล'
+        ],
+        mantraTitle: 'คาถาบูชาท้าวเวสสุวรรณ',
+        mantra: 'อิติปิ โส ภะคะวา ยมมะราชาโน ท้าวเวสสุวรรณโณ\nมะระณัง สุขัง อะหัง สุคะโต นะโม พุทธายะ (9 จบ)',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดจุฬามณี+อัมพวา+สมุทรสงคราม'
+      },
+      {
+        id: 'doi-kham-chiangmai',
+        name: 'วัดพระธาตุดอยคำ (หลวงพ่อทันใจ)',
+        deity: 'องค์หลวงพ่อทันใจ และพระธาตุดอยคำ',
+        district: 'เมืองเชียงใหม่, เชียงใหม่',
+        zone: 'upcountry',
+        categories: ['career', 'wealth', 'business', 'love'],
+        subProblems: ['business-realestate', 'business-deal', 'career-promote', 'wealth-windfall'],
+        urgency: ['fast'],
+        budgetLevel: 'high',
+        budgetText: '200 – 500+ บาท (พวงมาลัยมะลิ)',
+        cardColor: '#FEF08A',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Wat_Phra_That_Doi_Kham_Chiang_Mai.jpg/800px-Wat_Phra_That_Doi_Kham_Chiang_Mai.jpg',
+        bestTime: '06:30 – 08:30 น. ชมวิวทะเลหมอกเชียงใหม่',
+        offerings: [
+          'ธูป 3 ดอก สำหรับจุดขอพร',
+          'พวงมาลัยดอกมะลิสด 50 พวงขึ้นไป (ถวายเมื่อสมหวังตามคำขอ)'
+        ],
+        steps: [
+          'ขึ้นไปสักการะองค์พระธาตุดอยคำด้านในก่อนเป็นอันดับแรก',
+          'ออกมาหน้าองค์หลวงพ่อทันใจ จุดธูป 3 ดอก สวดคาถาบูชา',
+          'ระบุคำขอพรเพียง "1 ข้อเท่านั้น" ให้ชัดเจน (เช่น ขายที่ดินได้ ปิดดีลงานใหญ่) พร้อมระบุจำนวนพวงมาลัยที่จะนำมาถวายเมื่อสำเร็จ'
+        ],
+        mantraTitle: 'คาถาบูชาหลวงพ่อทันใจ',
+        mantra: 'โอม นะโม พุทธายะ ยะอะสะ สุมัง จะปาคะ (3 จบ)\nขอหลวงพ่อทันใจดลบันดาลให้คำอธิษฐานของข้าพเจ้าสำเร็จโดยเร็วพลัน',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วัดพระธาตุดอยคำ+เชียงใหม่'
+      },
+      {
+        id: 'kham-chanot-udon',
+        name: 'วังนาคินทร์ คำชะโนด',
+        deity: 'เจ้าปู่ศรีสุทโธ และเจ้าย่าศรีปทุมมา',
+        district: 'บ้านดุง, อุดรธานี',
+        zone: 'upcountry',
+        categories: ['wealth', 'business', 'health'],
+        subProblems: ['wealth-windfall', 'wealth-saving', 'business-deal', 'health-energy'],
+        urgency: ['long', 'fast'],
+        budgetLevel: 'high',
+        budgetText: '150 – 350 บาท',
+        cardColor: '#BBF7D0',
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Kham_Chanot_Udon_Thani.jpg/800px-Kham_Chanot_Udon_Thani.jpg',
+        bestTime: '07:00 – 09:30 น. อากาศร่มรื่นเงียบสงบ',
+        offerings: [
+          'พานบายศรีพญานาค หมากพลู และผลไม้มงคล',
+          'งดจุดธูปเทียนบนเกาะคำชะโนด (จุดบริเวณลานบวงสรวงด้านนอก)'
+        ],
+        steps: [
+          'ถอดรองเท้าก่อนเดินข้ามสะพานพญานาคเข้าสู่เกาะคำชะโนดด้วยความสำรวม',
+          'กราบสักการะศาลเจ้าปู่ศรีสุทโธและเจ้าย่าศรีปทุมมา ตั้งจิตขอพรเรื่องโชคลาภและบารมี',
+          'แวะรับน้ำมนต์ที่บ่อน้ำศักดิ์สิทธิ์และลูบต้นมะเดื่อยักษ์เพื่อความเป็นสิริมงคล'
+        ],
+        mantraTitle: 'คาถาบูชาเจ้าปู่ศรีสุทโธ-เจ้าย่าศรีปทุมมา',
+        mantra: 'กายะ วาจะ จิตตัง อะหังวันทา นาคาธิบดี ศรีสุทโธ วิสุทธิเทวา ปูเชมิ (3 จบ)',
+        mapUrl: 'https://www.google.com/maps/search/?api=1&query=วังนาคินทร์+คำชะโนด+อุดรธานี'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. 5-STEP PERSONALIZATION QUIZ DATA (6 Categories -> 23 Specific Sub-Problems)
+    // -----------------------------------------------------------------------
+    const QUIZ_CATEGORIES = [
+      { id: 'career', label: 'การงาน & ความก้าวหน้า', desc: 'เลื่อนตำแหน่ง ย้ายงาน หัวหน้าเมตตา', icon: 'briefcase', color: '#FF7A2F' },
+      { id: 'wealth', label: 'การเงิน & โชคลาภ', desc: 'ปลดหนี้ เงินหมุนคล่อง เสี่ยงโชคลาภลอย', icon: 'coins', color: '#EBFF38' },
+      { id: 'love', label: 'ความรัก & คู่ครอง', desc: 'เจอคู่แท้ คนคุยชัดเจน ครอบครัวอบอุ่น', icon: 'heart', color: '#DDD6FE' },
+      { id: 'health', label: 'สุขภาพ & แก้ปีชง', desc: 'ปัดเป่าเคราะห์ เสริมพลังใจ แคล้วคลาด', icon: 'shield-check', color: '#BBF7D0' },
+      { id: 'study', label: 'การเรียน & สอบแข่งขัน', desc: 'สอบราชการ ก.พ. สอบเข้า เรียนต่อต่างประเทศ', icon: 'graduation-cap', color: '#BAE6FD' },
+      { id: 'business', label: 'ธุรกิจ & อสังหาฯ', desc: 'ยอดขายทะลุเป้า ปิดดีลใหญ่ ขายที่ดิน/บ้าน', icon: 'building-2', color: '#FED7AA' }
+    ];
+
+    const SUB_PROBLEMS_MAP = {
+      career: [
+        { id: 'career-promote', label: 'อยากเลื่อนตำแหน่ง / ปรับเงินเดือน', desc: 'ผู้ใหญ่มองเห็นผลงาน เติบโตในสายอาชีพ' },
+        { id: 'career-newjob', label: 'หางานใหม่ / สัมภาษณ์งานให้ผ่านฉลุย', desc: 'เปลี่ยนงานที่ใช่กว่า เดินทางสะดวก รายได้ดี' },
+        { id: 'career-toxic', label: 'เจอหัวหน้าหรือเพื่อนร่วมงานไม่เป็นมิตร', desc: 'ปัดเป่าคนคิดร้าย เปลี่ยนศัตรูเป็นมิตร' },
+        { id: 'career-burnout', label: 'งานหนัก หมดไฟ อยากได้พลังใจเริ่มต้นใหม่', desc: 'เสริมความมั่นคงทางจิตใจและโอกาสใหม่' }
+      ],
+      wealth: [
+        { id: 'wealth-debt', label: 'ปลดหนี้สิน / หมุนเงินไม่ทันช่วงนี้', desc: 'เปิดทางออกทางการเงิน คลี่คลายภาระติดขัด' },
+        { id: 'wealth-windfall', label: 'ขอโชคลาภ ลาภลอย เงินก้อนพิเศษ', desc: 'เสริมดวงเสี่ยงโชค โอกาสรับทรัพย์ไม่คาดฝัน' },
+        { id: 'wealth-saving', label: 'เก็บเงินไม่อยู่ มีเรื่องให้เสียเงินตลอด', desc: 'อุดรูรั่วทางการเงิน เสริมความมั่งคั่งยั่งยืน' },
+        { id: 'wealth-income', label: 'อยากเพิ่มช่องทางรายได้เสริม / งานฟรีแลนซ์', desc: 'ดึงดูดลูกค้าและโปรเจกต์ใหม่เข้ามาไม่ขาดสาย' }
+      ],
+      love: [
+        { id: 'love-single', label: 'โสดสนิท อยากเจอคู่แท้ที่ศีลเสมอกัน', desc: 'ดึงดูดคนดี มีความรับผิดชอบเข้ามาในชีวิต' },
+        { id: 'love-unclear', label: 'คนคุยไม่ชัดเจน / อยากให้เขารักและเลือกเรา', desc: 'เสริมเสน่ห์เมตตา ให้ความสัมพันธ์พัฒนาชัดเจน' },
+        { id: 'love-harmony', label: 'มีคู่แล้วแต่อยากให้รักมั่นคง ลดการทะเลาะ', desc: 'เสริมความเข้าใจ อบอุ่น ราบรื่นในครอบครัว' },
+        { id: 'love-heal', label: 'เพิ่งผิดหวังจากความรัก อยากฮีลใจเริ่มต้นใหม่', desc: 'ปล่อยวางอดีต เปิดรับพลังบวกและรักตัวเอง' }
+      ],
+      health: [
+        { id: 'health-chong', label: 'แก้ปีชง / รู้สึกดวงตก ทำอะไรก็ติดขัด', desc: 'ฝากดวงชะตา ปัดเป่าเคราะห์ร้ายให้กลายเป็นดี' },
+        { id: 'health-illness', label: 'ฟื้นฟูสุขภาพกาย ขอให้แข็งแรงปลอดภัย', desc: 'ขอพรให้หายเจ็บป่วย แคล้วคลาดจากอุบัติเหตุ' },
+        { id: 'health-energy', label: 'นอนไม่หลับ เครียดสะสม อยากพักใจสงบๆ', desc: 'ปรับสมดุลพลังชีวิต เติมความสงบร่มเย็น' }
+      ],
+      study: [
+        { id: 'study-exam', label: 'สอบราชการ / ก.พ. / สอบใบประกอบวิชาชีพ', desc: 'เสริมดวงความสำเร็จ สอบติดในรอบเดียว' },
+        { id: 'study-focus', label: 'อ่านหนังสือไม่เข้าหัว อยากมีสมาธิและปัญญาดี', desc: 'เปิดปัญญา ความจำแม่นยำ ตัดสินใจถูกต้อง' },
+        { id: 'study-overseas', label: 'ขอทุนการศึกษา / สอบชิงทุนไปต่างประเทศ', desc: 'ผู้ใหญ่สนับสนุน ผ่านการคัดเลือกอย่างราบรื่น' },
+        { id: 'study-thesis', label: 'ทำวิจัย / โปรเจกต์จบ ให้ผ่านพ้นด้วยดี', desc: 'อาจารย์ที่ปรึกษาเมตตา จบการศึกษาตามกำหนด' }
+      ],
+      business: [
+        { id: 'business-sales', label: 'ยอดขายเงียบ อยากให้ลูกค้าเข้าร้าน/ออนไลน์ปังๆ', desc: 'เรียกลูกค้า เรียกทรัพย์ ค้าขายคล่องตัว' },
+        { id: 'business-realestate', label: 'ขายที่ดิน / ขายบ้าน / ปล่อยเช่าอสังหาฯ', desc: 'ปิดการขายได้ไว เจอผู้ซื้อที่มีกำลังซื้อจริง' },
+        { id: 'business-deal', label: 'เจรจาธุรกิจ เซ็นสัญญา ปิดดีลโปรเจกต์ใหญ่', desc: 'เจรจาราบรื่น คู่ค้าไว้วางใจ ผลตอบแทนคุ้มค่า' },
+        { id: 'business-startup', label: 'กำลังจะเปิดร้านใหม่ / เริ่มต้นธุรกิจส่วนตัว', desc: 'วางรากฐานมั่นคง กิจการเติบโตระยะยาว' }
+      ]
+    };
+
+    const URGENCY_OPTIONS = [
+      { id: 'fast', label: 'ขอพรเร่งด่วน เห็นผลไวทันใจ', desc: 'เน้นองค์เทพสายประทานพรฉับไว เช่น หลวงพ่อทันใจ พระพิฆเนศ ท้าวเวสสุวรรณ', icon: 'zap' },
+      { id: 'long', label: 'เสริมบารมีระยะยาว มั่นคงยั่งยืน', desc: 'เน้นวัดคู่บ้านคู่เมือง ศาลหลักเมือง เสริมรากฐานชีวิตให้แข็งแกร่ง', icon: 'shield' }
+    ];
+
+    const BUDGET_OPTIONS = [
+      { id: 'low', label: 'งบประหยัด (ไม่เกิน 100 บาท)' },
+      { id: 'medium', label: 'งบกลางๆ (100 – 300 บาท)' },
+      { id: 'high', label: 'จัดเต็มชุดใหญ่ (300 บาทขึ้นไป)' }
+    ];
+
+    const ZONE_OPTIONS = [
+      { id: 'bkk', label: 'ในกรุงเทพฯ (แนวรถไฟฟ้า BTS/MRT)' },
+      { id: 'vicinity', label: 'ปริมณฑลใกล้กรุง (ฉะเชิงเทรา, สมุทรสงคราม)' },
+      { id: 'upcountry', label: 'ต่างจังหวัดทั่วไทย (เชียงใหม่, อุดรธานี)' }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. 8 BIRTH DAYS & 7-DAY HOROSCOPE / BEST HOURS DATABASE
+    // -----------------------------------------------------------------------
+    const THAI_WEEKDAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const THAI_WEEKDAYS_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    // Daily universal lucky colors by JS getDay() (0 = Sunday ... 6 = Saturday)
+    const DAILY_UNIVERSAL_COLORS = {
+      0: { colors: 'สีแดง, สีชมพู, สีเขียว', avoid: 'สีฟ้า, สีน้ำเงิน' },
+      1: { colors: 'สีขาว, สีครีม, สีเขียว, สีม่วง', avoid: 'สีแดง' },
+      2: { colors: 'สีชมพู, สีส้ม, สีดำ, สีม่วง', avoid: 'สีขาว, สีเหลือง' },
+      3: { colors: 'สีเขียว, สีเหลือง, สีดำ', avoid: 'สีชมพู' },
+      4: { colors: 'สีส้ม, สีทอง, สีแดง, สีฟ้า', avoid: 'สีม่วง' },
+      5: { colors: 'สีฟ้า, สีน้ำเงิน, สีชมพู, สีขาว', avoid: 'สีดำ, สีเทา' },
+      6: { colors: 'สีม่วง, สีดำ, สีฟ้า, สีแดง', avoid: 'สีเขียว' }
+    };
+
+    const BIRTHDAYS_DATA = [
+      {
+        id: 'sunday',
+        label: 'วันอาทิตย์',
+        bestDayIndex: 4, // Thursday
+        bestDayName: 'วันพฤหัสบดี',
+        bestDayReason: 'ดาวพฤหัสบดีส่งเสริมดวงชะตาคนวันอาทิตย์สูงสุด ผู้ใหญ่เมตตา เจรจาสำเร็จและมีโชคจากการงาน',
+        bestDayGoldenHour: '09:09 – 10:49 น. (ราชาฤกษ์)',
+        luckyColors: 'สีแดง, สีเขียว, สีส้มทอง',
+        scores: [78, 72, 84, 88, 96, 81, 75] // Sun(0) to Sat(6)
+      },
+      {
+        id: 'monday',
+        label: 'วันจันทร์',
+        bestDayIndex: 3, // Wednesday
+        bestDayName: 'วันพุธ',
+        bestDayReason: 'วันพุธเป็นวันคู่มิตรของคนวันจันทร์ เด่นเรื่องเสน่ห์เมตตา ปิดการขายคล่อง และรับทรัพย์จากคำพูด',
+        bestDayGoldenHour: '10:19 – 11:59 น. (มหัทธโนฤกษ์)',
+        luckyColors: 'สีขาว, สีครีม, สีเขียว, สีม่วง',
+        scores: [70, 82, 79, 95, 86, 89, 76]
+      },
+      {
+        id: 'tuesday',
+        label: 'วันอังคาร',
+        bestDayIndex: 5, // Friday
+        bestDayName: 'วันศุกร์',
+        bestDayReason: 'ดาวศุกร์หนุนพลังเสน่ห์และความสำเร็จให้คนวันอังคาร เหมาะแก่การขอพรความรักและเปิดดีลธุรกิจ',
+        bestDayGoldenHour: '13:09 – 14:49 น. (เทวีฤกษ์)',
+        luckyColors: 'สีชมพู, สีส้ม, สีม่วง',
+        scores: [83, 74, 85, 80, 82, 97, 78]
+      },
+      {
+        id: 'wednesday-day',
+        label: 'พุธ (กลางวัน)',
+        bestDayIndex: 1, // Monday
+        bestDayName: 'วันจันทร์',
+        bestDayReason: 'วันจันทร์เสริมเมตตามหานิยมให้คนพุธกลางวัน ทำอะไรราบรื่น ผู้คนพร้อมช่วยเหลือสนับสนุน',
+        bestDayGoldenHour: '08:29 – 10:09 น. (ลาภะฤกษ์)',
+        luckyColors: 'สีเขียว, สีขาว, สีเหลืองอ่อน',
+        scores: [76, 96, 74, 86, 88, 84, 79]
+      },
+      {
+        id: 'wednesday-night',
+        label: 'พุธ (กลางคืน)',
+        bestDayIndex: 6, // Saturday
+        bestDayName: 'วันเสาร์',
+        bestDayReason: 'วันเสาร์เป็นคู่ธาตุเสริมพลังโชคลาภก้อนใหญ่และบารมีให้คนพุธกลางคืน เหมาะไหว้ท้าวเวสสุวรรณและพญานาค',
+        bestDayGoldenHour: '19:19 – 21:09 น. (ภูมิปาโลฤกษ์)',
+        luckyColors: 'สีดำ, สีม่วง, สีเทาเงิน',
+        scores: [79, 83, 81, 87, 78, 85, 97]
+      },
+      {
+        id: 'thursday',
+        label: 'วันพฤหัสบดี',
+        bestDayIndex: 0, // Sunday
+        bestDayName: 'วันอาทิตย์',
+        bestDayReason: 'วันอาทิตย์หนุนพลังเกียรติยศและความก้าวหน้า เหมาะขอพรเลื่อนตำแหน่ง สอบแข่งขัน และเริ่มต้นโปรเจกต์ใหม่',
+        bestDayGoldenHour: '09:09 – 10:49 น. (ราชาฤกษ์)',
+        luckyColors: 'สีส้ม, สีทอง, สีแดง, สีฟ้า',
+        scores: [96, 84, 79, 85, 90, 82, 74]
+      },
+      {
+        id: 'friday',
+        label: 'วันศุกร์',
+        bestDayIndex: 2, // Tuesday
+        bestDayName: 'วันอังคาร',
+        bestDayReason: 'วันอังคารช่วยกระตุ้นโชคลาภและความกระตือรือร้นให้คนวันศุกร์ เหมาะขอพรพระแม่ลักษมีและปิดยอดขาย',
+        bestDayGoldenHour: '14:19 – 15:59 น. (เทวีฤกษ์)',
+        luckyColors: 'สีฟ้า, สีน้ำเงิน, สีชมพู',
+        scores: [81, 86, 95, 83, 80, 91, 77]
+      },
+      {
+        id: 'saturday',
+        label: 'วันเสาร์',
+        bestDayIndex: 3, // Wednesday
+        bestDayName: 'วันพุธ',
+        bestDayReason: 'วันพุธช่วยคลี่คลายเรื่องหนักใจและเปิดทางทรัพย์ให้คนวันเสาร์ เหมาะไหว้ขอพรการเงินและแก้เคล็ดติดขัด',
+        bestDayGoldenHour: '10:39 – 12:19 น. (มหัทธโนฤกษ์)',
+        luckyColors: 'สีม่วง, สีดำ, สีฟ้าเข้ม',
+        scores: [75, 78, 84, 95, 82, 86, 89]
+      }
+    ];
+
+    const WEEKLY_SCHEDULE_DETAILS = [
+      {
+        dayIndex: 0,
+        dayName: 'วันอาทิตย์',
+        bestTime1: '09:09 – 10:49 น. (ราชาฤกษ์ • เด่นอำนาจและการงาน)',
+        bestTime2: '15:19 – 16:49 น. (ช่วงบ่ายรับพลังแสงอาทิตย์)',
+        workColor: 'สีแดง, สีส้มทอง',
+        wealthColor: 'สีเขียว, สีดำ',
+        loveColor: 'สีชมพู, สีขาว',
+        avoidColor: 'สีฟ้า, สีน้ำเงิน',
+        recommendedPlaceId: 'erawan-brahma'
+      },
+      {
+        dayIndex: 1,
+        dayName: 'วันจันทร์',
+        bestTime1: '08:29 – 10:09 น. (ลาภะฤกษ์ • เด่นเมตตาและเจรจา)',
+        bestTime2: '13:39 – 15:09 น. (ช่วงบ่ายเสริมเสน่ห์)',
+        workColor: 'สีเขียว, สีเหลืองอ่อน',
+        wealthColor: 'สีม่วง, สีส้ม',
+        loveColor: 'สีขาว, สีครีม',
+        avoidColor: 'สีแดงสด',
+        recommendedPlaceId: 'wat-sothon'
+      },
+      {
+        dayIndex: 2,
+        dayName: 'วันอังคาร',
+        bestTime1: '13:09 – 14:49 น. (เทวีฤกษ์ • เด่นความรักและปิดดีล)',
+        bestTime2: '17:19 – 18:49 น. (ช่วงเย็นเสริมพลังกล้าแกร่ง)',
+        workColor: 'สีม่วง, สีดำ',
+        wealthColor: 'สีส้ม, สีน้ำตาลทอง',
+        loveColor: 'สีชมพู, สีแดงอ่อน',
+        avoidColor: 'สีขาว, สีเหลืองนวล',
+        recommendedPlaceId: 'wat-khaek-silom'
+      },
+      {
+        dayIndex: 3,
+        dayName: 'วันพุธ',
+        bestTime1: '10:19 – 11:59 น. (มหัทธโนฤกษ์ • เด่นค้าขายและเงินก้อน)',
+        bestTime2: '19:19 – 21:09 น. (ช่วงค่ำเหมาะขอพรโชคลาภ)',
+        workColor: 'สีเขียว, สีส้ม',
+        wealthColor: 'สีฟ้า, สีน้ำเงิน',
+        loveColor: 'สีเหลือง, สีขาว',
+        avoidColor: 'สีชมพู',
+        recommendedPlaceId: 'ganesha-huaikhwang'
+      },
+      {
+        dayIndex: 4,
+        dayName: 'วันพฤหัสบดี',
+        bestTime1: '09:09 – 10:49 น. (ราชาฤกษ์ • เด่นสอบแข่งขันและผู้ใหญ่หนุน)',
+        bestTime2: '14:09 – 15:39 น. (ช่วงบ่ายเสริมสติปัญญา)',
+        workColor: 'สีส้ม, สีทอง',
+        wealthColor: 'สีขาว, สีเหลือง',
+        loveColor: 'สีเขียว, สีแดง',
+        avoidColor: 'สีม่วงเข้ม',
+        recommendedPlaceId: 'bkk-city-pillar'
+      },
+      {
+        dayIndex: 5,
+        dayName: 'วันศุกร์',
+        bestTime1: '14:19 – 15:59 น. (เทวีฤกษ์ • เด่นเสน่ห์รักแท้และโชคลาภ)',
+        bestTime2: '18:09 – 19:49 น. (ช่วงค่ำไหว้พระแม่ลักษมีปังมาก)',
+        workColor: 'สีขาว, สีเหลือง',
+        wealthColor: 'สีเขียว, สีส้ม',
+        loveColor: 'สีฟ้า, สีชมพู',
+        avoidColor: 'สีดำ, สีเทา',
+        recommendedPlaceId: 'lakshmi-gaysorn'
+      },
+      {
+        dayIndex: 6,
+        dayName: 'วันเสาร์',
+        bestTime1: '10:39 – 12:19 น. (มหัทธโนฤกษ์ • เด่นความมั่นคงและอสังหาฯ)',
+        bestTime2: '19:09 – 20:59 น. (ช่วงค่ำไหว้ท้าวเวสสุวรรณ)',
+        workColor: 'สีดำ, สีม่วง',
+        wealthColor: 'สีแดง, สีทอง',
+        loveColor: 'สีฟ้า, สีน้ำเงิน',
+        avoidColor: 'สีเขียวสด',
+        recommendedPlaceId: 'wat-chulamani'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 4. APPLICATION STATE (Persisted in localStorage)
+    // -----------------------------------------------------------------------
+    const TODAY_INDEX = new Date().getDay(); // 0 (Sun) - 6 (Sat)
+
+    const appState = {
+      activeTab: 'home', // 'home' | 'results' | 'horoscope' | 'lists'
+      selectedCategory: 'all',
+
+      // Quiz Answers
+      quizStep: 1,
+      quizAnswers: {
+        category: null,
+        subProblem: null,
+        urgency: null,
+        budget: 'medium',
+        zone: 'bkk',
+        birthday: 'sunday'
+      },
+
+      // Latest & Saved Personalize Results
+      latestResult: JSON.parse(localStorage.getItem('readymoo_latest_result_v1') || 'null'),
+      savedResultSets: JSON.parse(localStorage.getItem('readymoo_saved_sets_v1') || '[]'),
+      savedPlaceIds: JSON.parse(localStorage.getItem('readymoo_saved_places_v1') || '[]'),
+
+      // Interactive Checklist State per Place
+      checkedItems: JSON.parse(localStorage.getItem('readymoo_checklist_v1') || '{}'),
+      mantraFontSize: 15,
+
+      // Horoscope Page State
+      selectedHoroscopeBday: 'sunday',
+      selectedChartDayIndex: TODAY_INDEX,
+      horoscopeViewMode: 'daily' // 'daily' | 'all'
+    };
+
+    // -----------------------------------------------------------------------
+    // 5. INITIALIZATION & REAL-TIME THAI DATE ENGINE
+    // -----------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCurrentThaiDate();
+      renderHomeDirectory();
+      updateLatestResultBanner();
+      updateSavedBadges();
+      renderHoroscopePage();
+      renderMyListsPage();
+      lucide.createIcons();
+    });
+
+    function getFormattedThaiDate() {
+      const now = new Date();
+      const dayName = THAI_WEEKDAYS[now.getDay()];
+      const dateNum = now.getDate();
+      const monthName = THAI_MONTHS[now.getMonth()];
+      const buddhistYear = now.getFullYear() + 543;
+      return {
+        fullText: `วัน${dayName}ที่ ${dateNum} ${monthName} ${buddhistYear}`,
+        dayName: `วัน${dayName}`,
+        dayIndex: now.getDay()
+      };
+    }
+
+    function renderCurrentThaiDate() {
+      const dateInfo = getFormattedThaiDate();
+      const todayColors = DAILY_UNIVERSAL_COLORS[dateInfo.dayIndex];
+
+      const heroDateEl = document.getElementById('hero-current-date');
+      if (heroDateEl) {
+        heroDateEl.textContent = dateInfo.fullText;
+      }
+
+      const heroColorPill = document.getElementById('hero-today-lucky-pill');
+      if (heroColorPill && todayColors) {
+        heroColorPill.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-[#EBFF38]"></span>
+          <span>สีมงคลวันนี้: ${todayColors.colors.split(',')[0]}</span>
+        `;
+      }
+
+      const horoBanner = document.getElementById('horoscope-today-banner');
+      if (horoBanner && todayColors) {
+        horoBanner.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-[#FF6B00]/15 text-[#FF8524] flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-heading font-semibold text-[#FF8524] block">ปฏิทินสายมูวันนี้</span>
+              <strong class="font-heading font-bold text-sm text-white">${dateInfo.fullText}</strong>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[#EBFF38] text-[#111113] font-heading font-bold text-[11px] shrink-0">
+            วันนี้
+          </span>
+        `;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. MAIN VIEW & NAVIGATION SWITCHER (Separated Home vs Results)
+    // -----------------------------------------------------------------------
+    function switchMainTab(tabName) {
+      appState.activeTab = tabName;
+
+      const views = ['view-home', 'view-results', 'view-horoscope', 'view-lists'];
+      views.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.add('hidden');
+      });
+
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) {
+        targetView.classList.remove('hidden');
+        targetView.classList.remove('view-animate');
+        void targetView.offsetWidth;
+        targetView.classList.add('view-animate');
+      }
+
+      // Highlight Bottom Navigation
+      const navMap = {
+        home: 'nav-home',
+        results: 'nav-home',
+        horoscope: 'nav-horoscope',
+        lists: 'nav-lists'
+      };
+
+      ['nav-home', 'nav-horoscope', 'nav-lists'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (id === navMap[tabName]) {
+          btn.classList.remove('text-zinc-400');
+          btn.classList.add('text-[#FF8524]');
+        } else {
+          btn.classList.add('text-zinc-400');
+          btn.classList.remove('text-[#FF8524]');
+        }
+      });
+
+      if (tabName === 'lists') {
+        renderMyListsPage();
+      } else if (tabName === 'horoscope') {
+        renderHoroscopePage();
+      } else if (tabName === 'home') {
+        updateLatestResultBanner();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function openSavedResultPage() {
+      if (!appState.latestResult) {
+        openPersonalizeQuiz();
+        return;
+      }
+      renderResultsPage(appState.latestResult);
+      switchMainTab('results');
+    }
+
+    function updateLatestResultBanner() {
+      const banner = document.getElementById('home-latest-result-banner');
+      const label = document.getElementById('home-latest-result-label');
+      if (!banner || !label) return;
+
+      if (appState.latestResult && appState.latestResult.subProblemLabel) {
+        banner.classList.remove('hidden');
+        label.textContent = `ผลวิเคราะห์ล่าสุด: ${appState.latestResult.subProblemLabel}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. HOME PAGE DIRECTORY & BENTO GRID RENDERER
+    // -----------------------------------------------------------------------
+    function renderHomeDirectory() {
+      const chipsEl = document.getElementById('category-chips');
+      const allChips = [{ id: 'all', label: 'ทั้งหมด (14)' }, ...QUIZ_CATEGORIES.map(c => ({ id: c.id, label: c.label.split('&')[0].trim() }))];
+
+      chipsEl.innerHTML = allChips.map(chip => {
+        const active = appState.selectedCategory === chip.id;
+        return `
+          <button onclick="filterHomeCategory('${chip.id}')"
+            class="px-3.5 py-2 rounded-full font-heading font-semibold text-xs whitespace-nowrap transition-all ${
+              active
+                ? 'bg-[#FF6B00] text-[#111113] shadow-md'
+                : 'bg-surfaceElevated text-zinc-300 border border-white/10 hover:border-white/25'
+            }">
+            ${chip.label}
+          </button>
+        `;
+      }).join('');
+
+      const filteredPlaces = appState.selectedCategory === 'all'
+        ? PLACES_DB
+        : PLACES_DB.filter(p => p.categories.includes(appState.selectedCategory));
+
+      document.getElementById('directory-count-badge').textContent = `${filteredPlaces.length} แห่ง`;
+
+      const gridEl = document.getElementById('home-shrines-grid');
+      gridEl.innerHTML = filteredPlaces.map(place => {
+        const isSaved = appState.savedPlaceIds.includes(place.id);
+        return `
+          <article onclick="openPlaceDetail('${place.id}')" style="background-color: ${place.cardColor};"
+            class="bento-card p-3 flex flex-col justify-between cursor-pointer shadow-md relative overflow-hidden">
+            <!-- Top Image with Circular Arrow -->
+            <div>
+              <div class="relative w-full h-28 rounded-[18px] overflow-hidden bg-black/15 mb-2.5">
+                <img src="${place.imageUrl}" alt="${place.name}" loading="lazy"
+                  onerror="handleImageFallback(this, '${place.name}')"
+                  class="w-full h-full object-cover" />
+                <button type="button" onclick="event.stopPropagation(); toggleSavePlace('${place.id}')"
+                  class="absolute top-2 left-2 w-7 h-7 rounded-full bg-[#111113]/80 text-white flex items-center justify-center backdrop-blur-xs"
+                  aria-label="บันทึกพิกัด">
+                  <i data-lucide="${isSaved ? 'bookmark-check' : 'bookmark'}" class="w-3.5 h-3.5 ${isSaved ? 'text-[#EBFF38]' : 'text-white'}"></i>
+                </button>
+                <div class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#111113] text-white flex items-center justify-center shadow-xs">
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+
+              <span class="inline-block text-[10px] font-heading font-bold px-2 py-0.5 rounded-full bg-black/10 text-[#111113] mb-1">
+                ${place.district.split(',')[1]?.trim() || 'กรุงเทพฯ'}
+              </span>
+              <h4 class="font-heading font-bold text-sm leading-snug text-[#111113] line-clamp-2">
+                ${place.name}
+              </h4>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-black/10 flex items-center justify-between text-[11px] font-heading font-semibold text-[#111113]/80">
+              <span class="truncate">${place.budgetText}</span>
+              <span class="shrink-0 underline">คู่มือ</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function filterHomeCategory(catId) {
+      appState.selectedCategory = catId;
+      renderHomeDirectory();
+    }
+
+    // Architectural SVG Fallback if external image fails to load
+    function handleImageFallback(imgEl, placeName) {
+      imgEl.onerror = null;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1F1F24"/>
+              <stop offset="100%" stop-color="#2E2218"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="240" fill="url(#g)"/>
+          <path d="M200 38 L222 86 L252 104 L148 104 L178 86 Z" fill="#FF7A2F"/>
+          <rect x="160" y="104" width="80" height="58" rx="4" fill="#FF9E5E"/>
+          <path d="M120 162 L280 162 L292 178 L108 178 Z" fill="#EBFF38"/>
+          <text x="200" y="208" font-family="sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">${placeName.slice(0, 24)}</text>
+        </svg>
+      `;
+      imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. 5-STEP DEEP PERSONALIZATION QUIZ FLOW
+    // -----------------------------------------------------------------------
+    function openPersonalizeQuiz() {
+      appState.quizStep = 1;
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderQuizModalStep();
+    }
+
+    function closePersonalizeQuiz() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function prevQuizStep() {
+      if (appState.quizStep > 1) {
+        appState.quizStep--;
+        renderQuizModalStep();
+      } else {
+        closePersonalizeQuiz();
+      }
+    }
+
+    function renderQuizModalStep() {
+      const step = appState.quizStep;
+      document.getElementById('quiz-step-pill').textContent = `ขั้นตอน ${step} / 5`;
+      document.getElementById('quiz-progress-fill').style.width = `${(step / 5) * 100}%`;
+      document.getElementById('quiz-back-text').textContent = step === 1 ? 'ปิด' : 'ย้อนกลับ';
+
+      const body = document.getElementById('quiz-body');
+
+      if (step === 1) {
+        // STEP 1: Main Goal Category
+        body.innerHTML = `
+          <h3 class="font-heading font-bold text-lg text-white mb-1">1. เรื่องหลักที่คุณต้องการมูตอนนี้?</h3>
+          <p class="text-xs text-zinc-400 mb-4">เลือกหมวดเป้าหมายหลักเพื่อเจาะลึกปัญหาเฉพาะทาง</p>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${QUIZ_CATEGORIES.map(cat => {
+              const selected = appState.quizAnswers.category === cat.id;
+              return `
+                <button type="button" onclick="selectQuizCategory('${cat.id}')"
+                  class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                    selected
+                      ? 'bg-[#FF6B00]/15 border-[#FF6B00] text-white'
+                      : 'bg-surface border-white/10 hover:border-white/25 text-zinc-200'
+                  }">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-[#111113]" style="background-color: ${cat.color};">
+                      <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <div class="font-heading font-bold text-sm text-white">${cat.label}</div>
+                      <div class="text-xs text-zinc-400">${cat.desc}</div>
+                    </div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-500 shrink-0"></i>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step === 2) {
+        // STEP 2: Specific Sub-Problem based on Step 1
+        const catId = appState.quizAnswers.category || 'career';
+        const subList = SUB_PROBLEMS_MAP[catId] || SUB_PROBLEMS_MAP.career;
+        const catObj = QUIZ_CATEGORIES.find(c => c.id === catId);
+
+        body.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-xs font-heading font-semibold text-[#FF8524] mb-2">
+            <span>หมวด: ${catObj.label}</span>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-white mb-1">2. เจาะจงปัญหาหรือสิ่งที่อยากขอ?</h3>
+          <p class="text-xs text-zinc-400 mb-4">เลือกสถานการณ์ที่ตรงกับชีวิตคุณมากที่สุดในตอนนี้</p>
+          <div class="space-y-2.5">
+            ${subList.map(sub => {
+              const selected = appState.quizAnswers.subProblem === sub.id;
+              return `
+                <button type="button" onclick="selectQuizSubProblem('${sub.id}')"
+                  class="w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                    selected
+                      ? 'bg-[#FF6B00]/15 border-[#FF6B00]'
+                      : 'bg-surface border-white/10 hover:border-white/25'
+                  }">
+                  <div>
+                    <div class="font-heading font-bold text-sm text-white">${sub.label}</div>
+                    <div class="text-xs text-zinc-400 mt-0.5">${sub.desc}</div>
+                  </div>
+                  <div class="w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
+                    selected ? 'bg-[#FF6B00] border-[#FF6B00] text-[#111113]' : 'border-zinc-600'
+                  }">
+                    ${selected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step === 3) {
+        // STEP 3: Urgency & Style
+        body.innerHTML = `
+          <h3 class="font-heading font-bold text-lg text-white mb-1">3. ความเร่งด่วนและสไตล์การขอพร?</h3>
+          <p class="text-xs text-zinc-400 mb-4">เลือกรูปแบบพลังความศักดิ์สิทธิ์ที่ต้องการ</p>
+          <div class="space-y-3">
+            ${URGENCY_OPTIONS.map(opt => {
+              const selected = appState.quizAnswers.urgency === opt.id;
+              return `
+                <button type="button" onclick="selectQuizUrgency('${opt.id}')"
+                  class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 ${
+                    selected
+                      ? 'bg-[#FF6B00]/15 border-[#FF6B00]'
+                      : 'bg-surface border-white/10 hover:border-white/25'
+                  }">
+                  <div class="w-11 h-11 rounded-2xl bg-[#EBFF38] text-[#111113] flex items-center justify-center shrink-0">
+                    <i data-lucide="${opt.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="flex-grow">
+                    <div class="font-heading font-bold text-sm text-white">${opt.label}</div>
+                    <div class="text-xs text-zinc-400 mt-0.5 leading-relaxed">${opt.desc}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (step === 4) {
+        // STEP 4: Budget & Travel Zone
+        body.innerHTML = `
+          <h3 class="font-heading font-bold text-lg text-white mb-1">4. งบประมาณของไหว้ & โซนเดินทาง</h3>
+          <p class="text-xs text-zinc-400 mb-4">เพื่อคัดเลือกพิกัดที่คุณเดินทางไปได้จริงและสบายใจ</p>
+
+          <div class="mb-5">
+            <label class="block font-heading font-semibold text-xs text-zinc-300 mb-2">งบประมาณชุดของไหว้</label>
+            <div class="space-y-2">
+              ${BUDGET_OPTIONS.map(b => {
+                const active = appState.quizAnswers.budget === b.id;
+                return `
+                  <button type="button" onclick="appState.quizAnswers.budget='${b.id}'; renderQuizModalStep();"
+                    class="w-full text-left px-4 py-3 rounded-xl border font-heading font-semibold text-xs flex items-center justify-between ${
+                      active ? 'bg-[#FF6B00]/20 border-[#FF6B00] text-white' : 'bg-surface border-white/10 text-zinc-300'
+                    }">
+                    <span>${b.label}</span>
+                    ${active ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-[#FF8524]"></i>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <label class="block font-heading font-semibold text-xs text-zinc-300 mb-2">โซนพื้นที่ที่สะดวกเดินทาง</label>
+            <div class="space-y-2">
+              ${ZONE_OPTIONS.map(z => {
+                const active = appState.quizAnswers.zone === z.id;
+                return `
+                  <button type="button" onclick="appState.quizAnswers.zone='${z.id}'; renderQuizModalStep();"
+                    class="w-full text-left px-4 py-3 rounded-xl border font-heading font-semibold text-xs flex items-center justify-between ${
+                      active ? 'bg-[#FF6B00]/20 border-[#FF6B00] text-white' : 'bg-surface border-white/10 text-zinc-300'
+                    }">
+                    <span>${z.label}</span>
+                    ${active ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-[#FF8524]"></i>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button type="button" onclick="appState.quizStep=5; renderQuizModalStep();"
+            class="w-full py-3.5 rounded-2xl bg-[#FF6B00] text-[#111113] font-heading font-bold text-sm flex items-center justify-center gap-2">
+            <span>ถัดไป: เลือกวันเกิดของคุณ</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        `;
+      } else if (step === 5) {
+        // STEP 5: Birth Day -> Navigate to Dedicated Results Page
+        body.innerHTML = `
+          <h3 class="font-heading font-bold text-lg text-white mb-1">5. วันเกิดของคุณคือวันอะไร?</h3>
+          <p class="text-xs text-zinc-400 mb-4">เพื่อจับคู่สีมงคลประจำวันเกิดและวันที่ดวงพีคที่สุดของสัปดาห์</p>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-6">
+            ${BIRTHDAYS_DATA.map(b => {
+              const active = appState.quizAnswers.birthday === b.id;
+              return `
+                <button type="button" onclick="appState.quizAnswers.birthday='${b.id}'; renderQuizModalStep();"
+                  class="p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between ${
+                    active
+                      ? 'bg-[#EBFF38] border-[#EBFF38] text-[#111113]'
+                      : 'bg-surface border-white/10 text-white hover:border-white/25'
+                  }">
+                  <span class="font-heading font-bold text-xs">${b.label}</span>
+                  ${active ? '<i data-lucide="sparkles" class="w-4 h-4 text-[#111113]"></i>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <button type="button" onclick="completePersonalizeAndShowResultsPage()"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FF6B00] to-[#FF8524] text-[#111113] font-heading font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl active:scale-[0.98] transition-transform">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>ดูผลลัพธ์เฉพาะคุณเลย!</span>
+          </button>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    function selectQuizCategory(catId) {
+      appState.quizAnswers.category = catId;
+      appState.quizAnswers.subProblem = SUB_PROBLEMS_MAP[catId][0].id;
+      appState.quizStep = 2;
+      renderQuizModalStep();
+    }
+
+    function selectQuizSubProblem(subId) {
+      appState.quizAnswers.subProblem = subId;
+      appState.quizStep = 3;
+      renderQuizModalStep();
+    }
+
+    function selectQuizUrgency(urgId) {
+      appState.quizAnswers.urgency = urgId;
+      appState.quizStep = 4;
+      renderQuizModalStep();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. PERSONALIZATION ENGINE -> DEDICATED RESULTS PAGE (view-results)
+    // -----------------------------------------------------------------------
+    function completePersonalizeAndShowResultsPage() {
+      const ans = appState.quizAnswers;
+      const catObj = QUIZ_CATEGORIES.find(c => c.id === ans.category) || QUIZ_CATEGORIES[0];
+      const subObj = (SUB_PROBLEMS_MAP[catObj.id] || []).find(s => s.id === ans.subProblem) || SUB_PROBLEMS_MAP[catObj.id][0];
+      const bdayObj = BIRTHDAYS_DATA.find(b => b.id === ans.birthday) || BIRTHDAYS_DATA[0];
+      const zoneObj = ZONE_OPTIONS.find(z => z.id === ans.zone) || ZONE_OPTIONS[0];
+      const budgetObj = BUDGET_OPTIONS.find(b => b.id === ans.budget) || BUDGET_OPTIONS[1];
+
+      // Score all 14 places
+      const scored = PLACES_DB.map(place => {
+        let score = 55;
+        let reasons = [];
+
+        if (place.subProblems.includes(subObj.id)) {
+          score += 26;
+          reasons.push(`ตรงจุดกับปัญหา "${subObj.label}" โดยตรง`);
+        } else if (place.categories.includes(catObj.id)) {
+          score += 16;
+          reasons.push(`โดดเด่นด้าน${catObj.label.split('&')[0].trim()}`);
+        }
+
+        if (place.zone === ans.zone) {
+          score += 12;
+          reasons.push(`เดินทางสะดวกในโซนที่เลือก`);
+        } else {
+          score -= 8;
+        }
+
+        if (ans.urgency && place.urgency.includes(ans.urgency)) {
+          score += 5;
+        }
+
+        if (place.budgetLevel === ans.budget) {
+          score += 4;
+        }
+
+        const matchPercent = Math.min(99, Math.max(72, score));
+        return {
+          placeId: place.id,
+          matchPercent,
+          reason: reasons.length > 0 ? reasons.join(' • ') : `สถานที่ศักดิ์สิทธิ์ยอดนิยมสำหรับ${catObj.label}`
+        };
+      });
+
+      // Sort by exact zone first, then matchPercent
+      scored.sort((a, b) => {
+        const pA = PLACES_DB.find(p => p.id === a.placeId);
+        const pB = PLACES_DB.find(p => p.id === b.placeId);
+        const exactA = pA.zone === ans.zone ? 1 : 0;
+        const exactB = pB.zone === ans.zone ? 1 : 0;
+        if (exactA !== exactB) return exactB - exactA;
+        return b.matchPercent - a.matchPercent;
+      });
+
+      const top4 = scored.slice(0, 4);
+
+      const resultPayload = {
+        id: 'res_' + Date.now(),
+        createdAt: getFormattedThaiDate().fullText,
+        categoryLabel: catObj.label,
+        subProblemLabel: subObj.label,
+        urgencyLabel: ans.urgency === 'fast' ? 'ขอพรเร่งด่วนเห็นผลไว' : 'เสริมบารมีระยะยาวมั่นคง',
+        budgetLabel: budgetObj.label,
+        zoneLabel: zoneObj.label.split('(')[0].trim(),
+        birthdayId: bdayObj.id,
+        birthdayLabel: bdayObj.label,
+        luckyColors: bdayObj.luckyColors,
+        bestDayName: bdayObj.bestDayName,
+        bestDayGoldenHour: bdayObj.bestDayGoldenHour,
+        matches: top4
+      };
+
+      appState.latestResult = resultPayload;
+      appState.selectedHoroscopeBday = bdayObj.id;
+      localStorage.setItem('readymoo_latest_result_v1', JSON.stringify(resultPayload));
+
+      closePersonalizeQuiz();
+      renderResultsPage(resultPayload);
+      switchMainTab('results');
+    }
+
+    function renderResultsPage(resultData) {
+      const container = document.getElementById('results-page-content');
+      if (!container || !resultData) return;
+
+      const isSetAlreadySaved = appState.savedResultSets.some(s => s.id === resultData.id);
+
+      container.innerHTML = `
+        <!-- 1. Marigold Personalized Summary Header Card -->
+        <div class="rounded-[28px] bg-gradient-to-br from-[#FF6B00] to-[#FF8524] p-5 text-[#111113] shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111113] text-[#EBFF38] font-heading font-bold text-[11px]">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>วิเคราะห์สำเร็จ • ตรงใจสูงสุด ${resultData.matches[0]?.matchPercent || 96}%</span>
+            </span>
+            <span class="text-[11px] font-heading font-bold text-[#111113]/80">${resultData.birthdayLabel}</span>
+          </div>
+
+          <h2 class="font-heading font-extrabold text-xl leading-snug mb-1.5">
+            ${resultData.subProblemLabel}
+          </h2>
+          <p class="text-xs font-medium text-[#111113]/85 mb-4">
+            หมวด${resultData.categoryLabel} • ${resultData.urgencyLabel} • โซน${resultData.zoneLabel}
+          </p>
+
+          <!-- Lucky Color & Best Day Box -->
+          <div class="bg-[#111113]/12 rounded-2xl p-3 space-y-1.5 text-xs font-heading font-semibold mb-4">
+            <div class="flex items-center justify-between">
+              <span>🎨 สีมงคลประจำตัว:</span>
+              <span class="font-bold">${resultData.luckyColors}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>🌟 วันที่ดวงดีที่สุด:</span>
+              <span class="font-bold">${resultData.bestDayName} (${resultData.bestDayGoldenHour.split('(')[0].trim()})</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons: Save Entire Set to My Lists + Share -->
+          <div class="grid grid-cols-5 gap-2">
+            <button onclick="saveResultSetToMyLists()"
+              class="col-span-4 py-3 px-4 rounded-2xl font-heading font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md ${
+                isSetAlreadySaved
+                  ? 'bg-[#EBFF38] text-[#111113]'
+                  : 'bg-[#111113] text-white hover:bg-zinc-900'
+              }">
+              <i data-lucide="${isSetAlreadySaved ? 'check-circle-2' : 'folder-plus'}" class="w-4 h-4 ${isSetAlreadySaved ? 'text-[#111113]' : 'text-[#EBFF38]'}"></i>
+              <span>${isSetAlreadySaved ? 'บันทึกชุดผลลัพธ์ลง "ลิสต์ของฉัน" แล้ว' : 'บันทึกผลลัพธ์นี้เป็น "ลิสต์ของฉัน" (ทั้งชุด)'}</span>
+            </button>
+
+            <button onclick="shareCurrentResultSet()"
+              class="col-span-1 py-3 rounded-2xl bg-[#111113]/15 hover:bg-[#111113]/25 text-[#111113] flex items-center justify-center transition-colors"
+              aria-label="แชร์ผลลัพธ์">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Section Heading -->
+        <div class="flex items-center justify-between pt-1">
+          <h3 class="font-heading font-bold text-base text-white">พิกัดแนะนำที่เหมาะกับคุณ (${resultData.matches.length} แห่ง)</h3>
+          <span class="text-xs text-zinc-400">เรียงตามความแม่นยำ</span>
+        </div>
+
+        <!-- 3. Ranked Recommendation Cards -->
+        <div class="space-y-4">
+          ${resultData.matches.map((m, idx) => {
+            const place = PLACES_DB.find(p => p.id === m.placeId);
+            if (!place) return '';
+            const isPlaceSaved = appState.savedPlaceIds.includes(place.id);
+
+            return `
+              <article style="background-color: ${place.cardColor};" class="bento-card p-4 shadow-lg">
+                <!-- Top Rank & Match Score -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-[#111113] text-[#EBFF38] font-heading font-extrabold text-xs">
+                      อันดับ #${idx + 1}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-black/10 text-[#111113] font-heading font-bold text-xs">
+                      ตรงใจคุณ ${m.matchPercent}%
+                    </span>
+                  </div>
+                  <button onclick="toggleSavePlace('${place.id}'); renderResultsPage(appState.latestResult);"
+                    class="px-3 py-1.5 rounded-full font-heading font-bold text-xs flex items-center gap-1.5 transition-colors ${
+                      isPlaceSaved
+                        ? 'bg-[#111113] text-[#EBFF38]'
+                        : 'bg-white/80 hover:bg-white text-[#111113]'
+                    }">
+                    <i data-lucide="${isPlaceSaved ? 'bookmark-check' : 'bookmark'}" class="w-3.5 h-3.5"></i>
+                    <span>${isPlaceSaved ? 'บันทึกแล้ว' : 'บันทึกเข้าลิสต์'}</span>
+                  </button>
+                </div>
+
+                <!-- Place Photo & Core Info -->
+                <div class="flex gap-3.5 mb-3">
+                  <img src="${place.imageUrl}" alt="${place.name}"
+                    onerror="handleImageFallback(this, '${place.name}')"
+                    class="w-24 h-24 rounded-2xl object-cover shrink-0 bg-black/15" />
+                  <div class="min-w-0 flex-grow">
+                    <span class="text-[11px] font-heading font-bold text-[#111113]/70 block">${place.district}</span>
+                    <h4 class="font-heading font-extrabold text-base text-[#111113] leading-snug mb-1">${place.name}</h4>
+                    <p class="text-xs font-medium text-[#111113]/85 line-clamp-2">${place.deity}</p>
+                  </div>
+                </div>
+
+                <!-- Match Reason Box -->
+                <div class="bg-white/65 rounded-2xl p-3 mb-3 text-xs text-[#111113] leading-relaxed">
+                  <strong class="font-heading font-bold">ทำไมถึงแนะนำ:</strong> ${m.reason}
+                </div>
+
+                <!-- Practical Tags -->
+                <div class="flex flex-wrap gap-1.5 mb-3.5 text-[11px] font-heading font-semibold text-[#111113]">
+                  <span class="px-2.5 py-1 rounded-xl bg-black/10">💰 งบ ${place.budgetText}</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-black/10">⏰ ${place.bestTime.split('(')[0].trim()}</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openPlaceDetail('${place.id}')"
+                    class="py-2.5 px-3 rounded-xl bg-[#111113] text-white font-heading font-bold text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5 text-[#FF8524]"></i>
+                    <span>คู่มือ & บทสวด</span>
+                  </button>
+                  <a href="${place.mapUrl}" target="_blank" rel="noopener noreferrer"
+                    class="py-2.5 px-3 rounded-xl bg-white/85 hover:bg-white text-[#111113] font-heading font-bold text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                    <span>นำทาง Maps</span>
+                  </a>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    function saveResultSetToMyLists() {
+      if (!appState.latestResult) return;
+      const exists = appState.savedResultSets.some(s => s.id === appState.latestResult.id);
+      if (exists) {
+        showToast('บันทึกชุดผลลัพธ์นี้ไว้ใน "ลิสต์ของฉัน" เรียบร้อยแล้ว');
+        return;
+      }
+
+      appState.savedResultSets.unshift(appState.latestResult);
+      localStorage.setItem('readymoo_saved_sets_v1', JSON.stringify(appState.savedResultSets));
+
+      // Also save top 4 individual places into savedPlaceIds if not yet saved
+      appState.latestResult.matches.forEach(m => {
+        if (!appState.savedPlaceIds.includes(m.placeId)) {
+          appState.savedPlaceIds.push(m.placeId);
+        }
+      });
+      localStorage.setItem('readymoo_saved_places_v1', JSON.stringify(appState.savedPlaceIds));
+
+      updateSavedBadges();
+      renderResultsPage(appState.latestResult);
+      showToast('บันทึกผลลัพธ์ทั้งชุดลงใน "ลิสต์ของฉัน" สำเร็จ!');
+    }
+
+    function shareCurrentResultSet() {
+      const res = appState.latestResult;
+      if (!res) return;
+
+      const lines = [
+        `✨ ผลวิเคราะห์พิกัดมูเฉพาะคุณจาก Ready Moo`,
+        `🎯 เป้าหมาย: ${res.subProblemLabel} (${res.birthdayLabel})`,
+        `🎨 สีมงคล: ${res.luckyColors}`,
+        `🌟 วันที่ดวงดีที่สุด: ${res.bestDayName}`,
+        `----------------------------------`,
+        ...res.matches.map((m, i) => {
+          const p = PLACES_DB.find(item => item.id === m.placeId);
+          return `${i + 1}. ${p ? p.name : ''} (ตรงใจ ${m.matchPercent}%)`;
+        })
+      ];
+      shareOrCopyText('ผลวิเคราะห์ Ready Moo', lines.join('\n'));
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. PLACE DETAIL BOTTOM SHEET (Interactive Checklists + Outdoor Mantra)
+    // -----------------------------------------------------------------------
+    function openPlaceDetail(placeId) {
+      const place = PLACES_DB.find(p => p.id === placeId);
+      if (!place) return;
+
+      const isSaved = appState.savedPlaceIds.includes(place.id);
+      const checkedMap = appState.checkedItems[place.id] || {};
+
+      document.getElementById('detail-region-tag').textContent = place.district;
+      document.getElementById('detail-besttime-tag').textContent = `⏰ ${place.bestTime}`;
+
+      document.getElementById('detail-body').innerHTML = `
+        <!-- Hero Image -->
+        <div class="relative w-full h-44 rounded-3xl overflow-hidden bg-zinc-800">
+          <img src="${place.imageUrl}" alt="${place.name}"
+            onerror="handleImageFallback(this, '${place.name}')"
+            class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+            <div>
+              <h3 class="font-heading font-extrabold text-xl text-white leading-tight">${place.name}</h3>
+              <p class="text-xs text-zinc-300 mt-0.5">${place.deity}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Offerings Checklist -->
+        <div class="bg-surface border border-white/10 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-heading font-bold text-sm text-white flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-[#FF8524]"></i>
+              <span>เช็กลิสต์ของไหว้ (${place.budgetText})</span>
+            </h4>
+            <span class="text-[11px] text-zinc-400">แตะเพื่อติ๊กถูก</span>
+          </div>
+          <div class="space-y-2">
+            ${place.offerings.map((item, idx) => {
+              const key = `offer_${idx}`;
+              const checked = !!checkedMap[key];
+              return `
+                <button type="button" onclick="toggleChecklistItem('${place.id}', '${key}')"
+                  class="w-full text-left p-2.5 rounded-xl border transition-all flex items-center gap-3 ${
+                    checked
+                      ? 'bg-[#FF6B00]/15 border-[#FF6B00]/50 text-zinc-300 line-through'
+                      : 'bg-[#0D0D0F] border-white/10 text-white'
+                  }">
+                  <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                    checked ? 'bg-[#FF6B00] border-[#FF6B00] text-[#111113]' : 'border-zinc-600'
+                  }">
+                    ${checked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </div>
+                  <span class="text-xs leading-relaxed">${item}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Interactive Worship Steps Checklist -->
+        <div class="bg-surface border border-white/10 rounded-2xl p-4">
+          <h4 class="font-heading font-bold text-sm text-white flex items-center gap-2 mb-3">
+            <i data-lucide="footprints" class="w-4 h-4 text-[#EBFF38]"></i>
+            <span>ลำดับการไหว้เมื่อถึงสถานที่</span>
+          </h4>
+          <div class="space-y-2">
+            ${place.steps.map((step, idx) => {
+              const key = `step_${idx}`;
+              const checked = !!checkedMap[key];
+              return `
+                <button type="button" onclick="toggleChecklistItem('${place.id}', '${key}')"
+                  class="w-full text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
+                    checked
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-zinc-400 line-through'
+                      : 'bg-[#0D0D0F] border-white/10 text-zinc-200'
+                  }">
+                  <span class="w-5 h-5 rounded-full font-heading font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 ${
+                    checked ? 'bg-emerald-400 text-[#111113]' : 'bg-white/10 text-[#FF8524]'
+                  }">
+                    ${idx + 1}
+                  </span>
+                  <span class="text-xs leading-relaxed">${step}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Outdoor Mantra Reader with A- / A+ Font Scaling -->
+        <div class="bg-[#1C1917] border border-[#FF6B00]/30 rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h4 class="font-heading font-bold text-sm text-[#FF8524] flex items-center gap-1.5">
+              <i data-lucide="scroll-text" class="w-4 h-4"></i>
+              <span>${place.mantraTitle}</span>
+            </h4>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="adjustMantraFont(-2, '${place.id}')" class="px-2 py-1 rounded-lg bg-white/10 text-white font-heading font-bold text-xs">A-</button>
+              <button type="button" onclick="adjustMantraFont(2, '${place.id}')" class="px-2 py-1 rounded-lg bg-white/10 text-white font-heading font-bold text-xs">A+</button>
+            </div>
+          </div>
+
+          <p id="mantra-reader-text" style="font-size: ${appState.mantraFontSize}px;"
+            class="text-white font-medium whitespace-pre-line bg-black/40 p-3.5 rounded-xl border border-white/10 leading-relaxed mb-3">
+${place.mantra}
+          </p>
+
+          <button type="button" onclick="copyTextToClipboard(\`${place.mantraTitle}\\n${place.mantra.replace(/\n/g, ' ')}\`, 'คัดลอกบทสวดเรียบร้อยแล้ว')"
+            class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-heading font-semibold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-[#EBFF38]"></i>
+            <span>คัดลอกบทสวด</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('detail-footer').innerHTML = `
+        <button type="button" onclick="toggleSavePlace('${place.id}'); openPlaceDetail('${place.id}');"
+          class="py-3 px-3 rounded-2xl font-heading font-bold text-xs flex items-center justify-center gap-1.5 border transition-colors ${
+            isSaved
+              ? 'bg-[#EBFF38] border-[#EBFF38] text-[#111113]'
+              : 'bg-surfaceElevated border-white/15 text-white'
+          }">
+          <i data-lucide="${isSaved ? 'bookmark-check' : 'bookmark'}" class="w-4 h-4"></i>
+          <span>${isSaved ? 'บันทึกในลิสต์แล้ว' : 'บันทึกเข้าลิสต์'}</span>
+        </button>
+
+        <a href="${place.mapUrl}" target="_blank" rel="noopener noreferrer"
+          class="py-3 px-3 rounded-2xl bg-[#FF6B00] text-[#111113] font-heading font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg">
+          <i data-lucide="navigation" class="w-4 h-4"></i>
+          <span>นำทาง Google Maps</span>
+        </a>
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePlaceDetail() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleChecklistItem(placeId, key) {
+      if (!appState.checkedItems[placeId]) {
+        appState.checkedItems[placeId] = {};
+      }
+      appState.checkedItems[placeId][key] = !appState.checkedItems[placeId][key];
+      localStorage.setItem('readymoo_checklist_v1', JSON.stringify(appState.checkedItems));
+      openPlaceDetail(placeId);
+    }
+
+    function adjustMantraFont(delta, placeId) {
+      appState.mantraFontSize = Math.min(24, Math.max(13, appState.mantraFontSize + delta));
+      const el = document.getElementById('mantra-reader-text');
+      if (el) {
+        el.style.fontSize = `${appState.mantraFontSize}px`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. HOROSCOPE & LUCKY COLORS PAGE (7 Days + Best Day + Best Hours)
+    // -----------------------------------------------------------------------
+    function renderHoroscopePage() {
+      renderCurrentThaiDate();
+
+      const bdayObj = BIRTHDAYS_DATA.find(b => b.id === appState.selectedHoroscopeBday) || BIRTHDAYS_DATA[0];
+
+      // 1. Birth Day Pills
+      const selectorEl = document.getElementById('horoscope-bday-selector');
+      selectorEl.innerHTML = BIRTHDAYS_DATA.map(b => {
+        const active = b.id === bdayObj.id;
+        return `
+          <button onclick="selectHoroscopeBirthday('${b.id}')"
+            class="px-3.5 py-2 rounded-full font-heading font-bold text-xs whitespace-nowrap transition-all ${
+              active
+                ? 'bg-[#FF6B00] text-[#111113] shadow-md'
+                : 'bg-surfaceElevated text-zinc-300 border border-white/10'
+            }">
+            ${b.label}
+          </button>
+        `;
+      }).join('');
+
+      // 2. Best Day of the Week Highlight Card
+      const bestDayScore = bdayObj.scores[bdayObj.bestDayIndex];
+      document.getElementById('horoscope-best-day-card').innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111113] text-[#EBFF38] font-heading font-bold text-[11px]">
+            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+            <span>วันที่ดีที่สุดของสัปดาห์ (${bdayObj.label})</span>
+          </span>
+          <span class="font-heading font-extrabold text-sm text-[#111113]">พลังดวง ${bestDayScore}%</span>
+        </div>
+        <h3 class="font-heading font-extrabold text-xl text-[#111113] mb-1">
+          ${bdayObj.bestDayName} • พีคสุดในรอบสัปดาห์
+        </h3>
+        <p class="text-xs font-medium text-[#111113]/85 leading-relaxed mb-3">
+          ${bdayObj.bestDayReason}
+        </p>
+        <div class="bg-black/10 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-heading font-bold text-[#111113]">
+          <span>⏰ ยามมงคลทอง:</span>
+          <span>${bdayObj.bestDayGoldenHour}</span>
+        </div>
+      `;
+
+      // 3. 7-Day Bar Chart (Mon to Sun display order: indices [1, 2, 3, 4, 5, 6, 0])
+      const displayOrder = [1, 2, 3, 4, 5, 6, 0];
+      const chartEl = document.getElementById('horoscope-7day-chart');
+      chartEl.innerHTML = displayOrder.map(dayIdx => {
+        const score = bdayObj.scores[dayIdx];
+        const isSelected = appState.selectedChartDayIndex === dayIdx && appState.horoscopeViewMode === 'daily';
+        const isBest = dayIdx === bdayObj.bestDayIndex;
+        const isToday = dayIdx === TODAY_INDEX;
+
+        let barColor = 'bg-zinc-700';
+        if (isSelected) barColor = 'bg-[#FF6B00]';
+        else if (isBest) barColor = 'bg-[#EBFF38]';
+
+        return `
+          <button type="button" onclick="selectChartDay(${dayIdx})" class="flex flex-col items-center h-full justify-end group focus:outline-none">
+            <span class="text-[10px] font-heading font-bold mb-1 ${isSelected ? 'text-[#FF8524]' : 'text-zinc-400'}">
+              ${score}%
+            </span>
+            <div class="w-full max-w-[32px] rounded-t-xl transition-all duration-300 ${barColor}" style="height: ${Math.max(28, score - 15)}%;"></div>
+            <span class="mt-2 font-heading font-bold text-[11px] ${
+              isToday ? 'text-[#EBFF38] underline' : isSelected ? 'text-white' : 'text-zinc-400'
+            }">
+              ${THAI_WEEKDAYS_SHORT[dayIdx]}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      // Update Mode Toggle Buttons
+      const btnDaily = document.getElementById('btn-mode-daily');
+      const btnAll = document.getElementById('btn-mode-all');
+      if (appState.horoscopeViewMode === 'daily') {
+        btnDaily.className = 'px-2.5 py-1 rounded-lg font-heading font-semibold text-[11px] transition-colors bg-[#FF6B00] text-[#111113]';
+        btnAll.className = 'px-2.5 py-1 rounded-lg font-heading font-semibold text-[11px] transition-colors text-zinc-400';
+      } else {
+        btnAll.className = 'px-2.5 py-1 rounded-lg font-heading font-semibold text-[11px] transition-colors bg-[#FF6B00] text-[#111113]';
+        btnDaily.className = 'px-2.5 py-1 rounded-lg font-heading font-semibold text-[11px] transition-colors text-zinc-400';
+      }
+
+      // 4. Daily or Full 7-Day Breakdown Cards
+      const daysToRender = appState.horoscopeViewMode === 'daily'
+        ? [WEEKLY_SCHEDULE_DETAILS[appState.selectedChartDayIndex]]
+        : displayOrder.map(idx => WEEKLY_SCHEDULE_DETAILS[idx]);
+
+      const detailsEl = document.getElementById('horoscope-day-details');
+      detailsEl.innerHTML = daysToRender.map(day => {
+        const recPlace = PLACES_DB.find(p => p.id === day.recommendedPlaceId) || PLACES_DB[0];
+        const isToday = day.dayIndex === TODAY_INDEX;
+        const isBest = day.dayIndex === bdayObj.bestDayIndex;
+        const score = bdayObj.scores[day.dayIndex];
+
+        return `
+          <div class="bg-surface border ${isToday ? 'border-[#FF6B00]/60' : 'border-white/10'} rounded-3xl p-4 space-y-3.5">
+            <!-- Day Header -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h4 class="font-heading font-bold text-base text-white">${day.dayName}</h4>
+                ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-[#FF6B00] text-[#111113] font-heading font-extrabold text-[10px]">วันนี้</span>' : ''}
+                ${isBest ? '<span class="px-2 py-0.5 rounded-full bg-[#EBFF38] text-[#111113] font-heading font-extrabold text-[10px]">ดีที่สุด</span>' : ''}
+              </div>
+              <span class="text-xs font-heading font-bold text-[#FF8524]">พลังดวง ${score}%</span>
+            </div>
+
+            <!-- Best Hours of the Day -->
+            <div class="bg-[#0D0D0F] border border-white/10 rounded-2xl p-3 space-y-2">
+              <div class="text-xs">
+                <span class="font-heading font-bold text-[#EBFF38] block">⏰ เวลาที่ดีที่สุดอันดับ 1:</span>
+                <span class="text-zinc-200">${day.bestTime1}</span>
+              </div>
+              <div class="text-xs pt-1.5 border-t border-white/5">
+                <span class="font-heading font-bold text-[#FF8524] block">✨ ช่วงเวลาดีรองลงมา:</span>
+                <span class="text-zinc-300">${day.bestTime2}</span>
+              </div>
+            </div>
+
+            <!-- Lucky Colors Grid -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-[#0D0D0F] p-2.5 rounded-xl border border-white/5">
+                <span class="text-[11px] text-zinc-400 block">💼 สีการงาน</span>
+                <strong class="font-heading font-semibold text-white">${day.workColor}</strong>
+              </div>
+              <div class="bg-[#0D0D0F] p-2.5 rounded-xl border border-white/5">
+                <span class="text-[11px] text-zinc-400 block">💰 สีการเงิน</span>
+                <strong class="font-heading font-semibold text-white">${day.wealthColor}</strong>
+              </div>
+              <div class="bg-[#0D0D0F] p-2.5 rounded-xl border border-white/5">
+                <span class="text-[11px] text-zinc-400 block">💖 สีความรัก</span>
+                <strong class="font-heading font-semibold text-white">${day.loveColor}</strong>
+              </div>
+              <div class="bg-[#0D0D0F] p-2.5 rounded-xl border border-white/5">
+                <span class="text-[11px] text-zinc-400 block">⚠️ สีควรเลี่ยง</span>
+                <strong class="font-heading font-semibold text-rose-400">${day.avoidColor}</strong>
+              </div>
+            </div>
+
+            <!-- Recommended Shrine of the Day -->
+            <button onclick="openPlaceDetail('${recPlace.id}')"
+              class="w-full p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-between gap-3 text-left transition-colors">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${recPlace.imageUrl}" alt="${recPlace.name}" onerror="handleImageFallback(this, '${recPlace.name}')"
+                  class="w-10 h-10 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0">
+                  <span class="text-[10px] font-heading font-semibold text-[#FF8524] block">พิกัดเสริมดวงประจำ${day.dayName}</span>
+                  <strong class="font-heading font-bold text-xs text-white truncate block">${recPlace.name}</strong>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function selectHoroscopeBirthday(bdayId) {
+      appState.selectedHoroscopeBday = bdayId;
+      renderHoroscopePage();
+    }
+
+    function selectChartDay(dayIdx) {
+      appState.selectedChartDayIndex = dayIdx;
+      appState.horoscopeViewMode = 'daily';
+      renderHoroscopePage();
+    }
+
+    function setHoroscopeViewMode(mode) {
+      appState.horoscopeViewMode = mode;
+      renderHoroscopePage();
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. MY LISTS PAGE & BOOKMARK MANAGEMENT
+    // -----------------------------------------------------------------------
+    function toggleSavePlace(placeId) {
+      const idx = appState.savedPlaceIds.indexOf(placeId);
+      if (idx > -1) {
+        appState.savedPlaceIds.splice(idx, 1);
+        showToast('นำพิกัดออกจากลิสต์แล้ว');
+      } else {
+        appState.savedPlaceIds.push(placeId);
+        showToast('บันทึกพิกัดลง "ลิสต์ของฉัน" แล้ว');
+      }
+      localStorage.setItem('readymoo_saved_places_v1', JSON.stringify(appState.savedPlaceIds));
+      updateSavedBadges();
+      renderHomeDirectory();
+      if (appState.activeTab === 'lists') {
+        renderMyListsPage();
+      }
+    }
+
+    function updateSavedBadges() {
+      const badge = document.getElementById('nav-list-badge');
+      const total = appState.savedPlaceIds.length;
+      if (badge) {
+        badge.textContent = total;
+        if (total > 0) badge.classList.remove('hidden');
+        else badge.classList.add('hidden');
+      }
+    }
+
+    function renderMyListsPage() {
+      const setsContainer = document.getElementById('saved-result-sets-container');
+      const placesContainer = document.getElementById('saved-places-container');
+      document.getElementById('saved-places-count').textContent = appState.savedPlaceIds.length;
+
+      // 1. Saved Personalize Result Sets
+      if (appState.savedResultSets.length === 0) {
+        setsContainer.innerHTML = `
+          <div class="bg-surface border border-white/10 rounded-2xl p-4 text-center">
+            <p class="text-xs text-zinc-400 mb-2.5">ยังไม่มีชุดผลวิเคราะห์ที่บันทึกไว้</p>
+            <button onclick="openPersonalizeQuiz()" class="px-4 py-2 rounded-xl bg-[#FF6B00] text-[#111113] font-heading font-bold text-xs">
+              ทำแบบทดสอบ Personalize
+            </button>
+          </div>
+        `;
+      } else {
+        setsContainer.innerHTML = appState.savedResultSets.map((set, idx) => `
+          <div class="bg-surface border border-[#FF6B00]/30 rounded-2xl p-4">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#FF6B00]/20 text-[#FF8524] font-heading font-bold text-[11px]">
+                ${set.birthdayLabel} • ${set.createdAt}
+              </span>
+              <button onclick="deleteSavedResultSet(${idx})" class="text-zinc-500 hover:text-rose-400 p-1">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <h4 class="font-heading font-bold text-sm text-white mb-1">${set.subProblemLabel}</h4>
+            <p class="text-xs text-zinc-400 mb-3">สีมงคล: ${set.luckyColors} • แนะนำ ${set.matches.length} สถานที่</p>
+            <button onclick="restoreResultSetToPage(${idx})"
+              class="w-full py-2.5 rounded-xl bg-[#EBFF38] text-[#111113] font-heading font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>เปิดดูในหน้าผลลัพธ์</span>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // 2. Individual Saved Places
+      const savedPlaces = appState.savedPlaceIds
+        .map(id => PLACES_DB.find(p => p.id === id))
+        .filter(Boolean);
+
+      if (savedPlaces.length === 0) {
+        placesContainer.innerHTML = `
+          <div class="bg-surface border border-white/10 rounded-2xl p-6 text-center">
+            <p class="text-xs text-zinc-400">ยังไม่มีสถานที่ที่บันทึกไว้ แตะไอคอนบุ๊กมาร์กบนการ์ดสถานที่เพื่อเก็บไว้ที่นี่</p>
+          </div>
+        `;
+      } else {
+        placesContainer.innerHTML = savedPlaces.map((place, idx) => `
+          <div class="bg-surface border border-white/10 rounded-2xl p-3.5 flex items-center gap-3">
+            <img src="${place.imageUrl}" alt="${place.name}" onerror="handleImageFallback(this, '${place.name}')"
+              class="w-16 h-16 rounded-2xl object-cover shrink-0" />
+            <div class="min-w-0 flex-grow">
+              <span class="text-[10px] font-heading font-bold text-[#FF8524]">จุดที่ ${idx + 1} • ${place.district}</span>
+              <h4 class="font-heading font-bold text-sm text-white truncate">${place.name}</h4>
+              <p class="text-[11px] text-zinc-400 truncate">งบ ${place.budgetText}</p>
+              <div class="flex items-center gap-2 mt-1.5">
+                <button onclick="openPlaceDetail('${place.id}')" class="text-[11px] font-heading font-bold text-[#EBFF38] underline">
+                  คู่มือไหว้
+                </button>
+                <a href="${place.mapUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-heading font-semibold text-zinc-300 underline">
+                  เปิด Maps
+                </a>
+              </div>
+            </div>
+            <button onclick="toggleSavePlace('${place.id}')" class="p-2 text-zinc-500 hover:text-rose-400">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function restoreResultSetToPage(index) {
+      const targetSet = appState.savedResultSets[index];
+      if (!targetSet) return;
+      appState.latestResult = targetSet;
+      renderResultsPage(targetSet);
+      switchMainTab('results');
+    }
+
+    function deleteSavedResultSet(index) {
+      appState.savedResultSets.splice(index, 1);
+      localStorage.setItem('readymoo_saved_sets_v1', JSON.stringify(appState.savedResultSets));
+      renderMyListsPage();
+      showToast('ลบชุดผลลัพธ์ออกจากลิสต์แล้ว');
+    }
+
+    function shareAllSavedPlaces() {
+      const savedPlaces = appState.savedPlaceIds
+        .map(id => PLACES_DB.find(p => p.id === id))
+        .filter(Boolean);
+
+      if (savedPlaces.length === 0) {
+        showToast('ยังไม่มีพิกัดในลิสต์สำหรับแชร์ครับ');
+        return;
+      }
+
+      const text = [
+        '📍 แพลนทริปสายมูของฉัน (Ready Moo)',
+        '----------------------------------',
+        ...savedPlaces.map((p, i) => `${i + 1}. ${p.name} (${p.district})\n   • ของไหว้: ${p.offerings[0]} (${p.budgetText})\n   • แผนที่: ${p.mapUrl}`)
+      ].join('\n\n');
+
+      shareOrCopyText('แพลนทริป Ready Moo ของฉัน', text);
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. CLIPBOARD, WEB SHARE API & TOAST UTILITIES
+    // -----------------------------------------------------------------------
+    function shareOrCopyText(title, text) {
+      if (navigator.share) {
+        navigator.share({ title, text }).catch(() => {
+          copyTextToClipboard(text, 'คัดลอกข้อมูลเรียบร้อยแล้ว');
+        });
+      } else {
+        copyTextToClipboard(text, 'คัดลอกข้อมูลเรียบร้อยแล้ว');
+      }
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกข้อความได้');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const toast = document.createElement('div');
+      toast.className = 'bg-[#1F1F24] border border-[#FF6B00]/40 text-white font-heading font-semibold text-xs px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 view-animate';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#EBFF38] shrink-0"></span><span>${msg}</span>`;
+      box.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
